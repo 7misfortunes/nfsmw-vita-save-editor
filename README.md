@@ -1,50 +1,112 @@
 # NFS Most Wanted Vita Save Editor
 
-**A save editor for the [Need for Speed: Most Wanted (2005) PS Vita port](https://github.com/germanalvarez15/nfsmw-vita).**
+**A save editor and vehicle customization tool for the [Need for Speed: Most Wanted (2005) PS Vita port](https://github.com/germanalvarez15/nfsmw-vita).**
 
-Edit your career progress, customize vehicles, manage your garage, and experiment with vehicles that were never intended to be driven by the player.
+Edit your career data, manage your garage, fine-tune vehicle performance, and customize almost every aspect of your cars — from body kits and paint to vinyls, decals, and dashboard gauges.
 
-🌐 **[Launch Save Editor](https://7misfortunes.github.io/nfsmw-vita-save-editor/)**
+🌐 [**Launch Save Editor**](https://7misfortunes.github.io/nfsmw-vita-save-editor/)
 
-📦 **[Download Standalone HTML Version](https://github.com/7misfortunes/nfsmw-vita-save-editor/blob/main/index.html)**
+📦 [**Download Standalone HTML Version**](https://raw.githubusercontent.com/7misfortunes/nfsmw-vita-save-editor/main/index.html)
+
+The interface is available in **English and Russian**. English is selected by default; use the language switch in the top-right corner to change it.
 
 ## Features
 
-### 💰 Money & Progress
+### 💰 Career & Profile
+
 - Edit your cash balance.
-- Change your total bounty.
-- Modify your current heat level.
-- Edit the number of pursuits escaped and arrests.
-- Modify individual vehicle police records.
+- Change your profile name.
+- Modify individual vehicle bounty.
+- Adjust vehicle heat levels.
+- Edit pursuit escapes, arrests, and vehicle strike counts.
+- View your Blacklist position and bounty accumulated from sold vehicles.
+
+**Note:** The editor modifies bounty values for individual vehicles. The sold-vehicle bounty is displayed separately. Overall career bounty is calculated by the game.
 
 ### 🎟️ Tokens & Bonuses
-- Manage performance and visual upgrade tokens.
-- Edit police tokens and additional bonuses.
 
-### 🔧 Vehicle Tuning
-- Customize each vehicle in your garage individually.
-- Adjust all seven performance categories: Engine, Transmission, Suspension, Tires, Brakes, Nitrous, and Turbo.
-- Support for installed Junkman upgrades.
-- Vehicle-specific tuning restrictions are taken into account.
+Manage all three token categories:
 
-### 🚗 Garage & Vehicles
-- Add vehicles to your garage.
-- Replace existing vehicles.
+- **Junkman Performance:** Engine, Transmission, Suspension, Nitrous, Tires, Brakes, and Turbo.
+- **Junkman Visual:** Body Kits, Spoilers, Rims, Hoods, Roof Scoops, Paint, Vinyls, Decals, and Gauges.
+- **Police Tokens:** Jail Release, Extra Strike (Impound), and Impounded Car Return.
+
+### 🚗 Garage Management
+
+- Add vehicles to your career garage.
+- Replace existing vehicles with other models.
 - Remove vehicles from your garage.
-- Choose from a wide range of vehicle models, including:
-  - Standard race cars.
-  - Blacklist boss cars and special variants.
-  - Police vehicles.
-  - Civilian traffic vehicles.
-  - Emergency and service vehicles, such as fire trucks and ambulances.
-  - Experimental vehicles, including a helicopter and a logging truck.
+- Optionally preserve a removed vehicle's bounty and police record, as if it had been sold in-game. No money is awarded.
 
-Some vehicles were never intended to be player-controlled. Their functionality and known issues are described in the **Known Issues & Limitations** section below.
+The vehicle catalog includes:
 
-### 👤 Profile
-- Change your profile name.
+- Standard race cars.
+- Blacklist boss cars.
+- Bonus and special vehicle variants.
+- Police vehicles.
+- Civilian traffic vehicles.
+- Emergency and service vehicles.
+- Hidden and experimental vehicles.
+- Vehicles never intended to be player-controlled, including a helicopter and a logging truck.
 
----
+The current vehicle and the last remaining vehicle cannot be removed.
+
+### 🔧 Performance Tuning
+
+Customize each supported vehicle individually.
+
+Seven performance categories are available:
+
+1. Engine
+2. Transmission
+3. Suspension
+4. Nitrous (NOS)
+5. Tires
+6. Brakes
+7. Turbo
+
+- Adjust upgrade levels within vehicle-specific limits.
+- Enable or disable installed Junkman upgrades.
+- Apply maximum available upgrade levels with one click.
+
+Vehicles that do not support regular performance upgrades have their tuning controls disabled.
+
+### 🎨 Vehicle Customization
+
+The editor provides extensive visual customization options.
+
+**Styling**
+
+- Body kits: Stock and Body 1–5.
+- Spoilers: Multiple spoiler sets, including standard, hatchback, Porsche, and Carrera variants.
+- Rims: 164 available options, including stock wheels.
+- Hoods: 35 options.
+- Roof scoops: 67 options.
+
+A checkmark identifies spoiler sets confirmed to fit a particular vehicle. Other combinations are experimental and may not fit correctly.
+
+**Finishes**
+
+- Paint: 200 options across Gloss, Metallic, Pearl, Matte, and Chrome finishes.
+- Vinyls: 155 designs, including Blacklist boss vinyls, country flags, and hidden variants.
+- Two independently adjustable vinyl colors.
+- Rim paint: Factory finish and 60 color options.
+- Window tint: Stock and 30 color options.
+- Door numbers: Choose any number from 00 to 99, or remove the number.
+
+**Decals**
+
+- 103 decal brands, available in black and white.
+- Windshield and rear window decals.
+- Six decal slots on each door.
+- One decal slot on each rear quarter panel.
+
+**Dashboard Gauges**
+
+- 11 gauge styles.
+- Independent colors for the gauge face, needle, and markings.
+
+Some visual options may not work correctly on every vehicle. Experimental vinyls and incompatible parts may fail to display as intended.
 
 ## How to Use
 
@@ -54,45 +116,43 @@ The editor runs directly in your web browser. No additional software installatio
 
 1. Open the [Save Editor](https://7misfortunes.github.io/nfsmw-vita-save-editor/).
 2. Click **Choose File** and select your profile from `ux0:data/nfsmw/save/`.
-3. Edit the desired values.
-4. Save and download the modified file.
+3. Edit the desired values and vehicle settings.
+4. Click **Download Modified Save**.
 5. Copy the modified file back to `ux0:data/nfsmw/save/`, replacing the original.
 
-**Important:** Keep the original filename. If you change your profile name, remove or move the old profile from the save directory first. Make sure to back it up before doing so.
+**Important:** Keep the original filename. If you change your profile name, remove or move the old profile from the save directory first. Always keep a backup of your original save.
 
 ### Option 2: Standalone HTML Version
 
-1. Download [`index.html`](https://github.com/7misfortunes/nfsmw-vita-save-editor/blob/main/index.html).
+1. Download [`index.html`](https://raw.githubusercontent.com/7misfortunes/nfsmw-vita-save-editor/main/index.html).
 2. Open the file in any modern web browser.
 3. Follow the same steps as with the online version.
 
 The standalone version works without an internet connection once downloaded.
 
-### ⚠️ Compatibility & Safety
+## Compatibility & Safety
 
-- This editor is designed exclusively for save files from the PS Vita version of NFS Most Wanted.
+- Designed exclusively for save files from the PS Vita version of NFS Most Wanted.
 - Supported profile size: **62,669 bytes**.
 - PS2 save files (`.psu`, `.max`) and PC saves are not supported.
-- All operations are performed locally in your browser. Your save data is never uploaded to a server.
+- All save processing happens locally in your browser. Your save data is never uploaded to a server.
 - **Always create a backup of your original save before making any changes!**
-
----
 
 ## ⚠️ Known Issues & Limitations
 
-1. **Tuning restrictions.** Adding a vehicle that does not support regular upgrades (such as the Camaro) and then attempting to install parts through the in-game shop may cause the game to crash. This is a game limitation and cannot be fixed by the save editor.
+1. **Performance upgrade restrictions.** Some vehicles, such as the Camaro, are not designed to support regular performance upgrades. Attempting to install unsupported parts through the in-game shop may cause the game to crash.
 
-2. **Heat level restrictions.** If you set a heat level higher than the one currently unlocked in your career, the game will reset it to the highest level allowed by your progress when a pursuit starts. For example, if only Heat Level 3 is unlocked, setting Heat Level 5 will not let you play at Heat Level 5.
+2. **Heat level restrictions.** If you set a heat level higher than the one currently unlocked in your career, the game will reset it to the highest level allowed by your progress when a pursuit starts.
 
-3. **Police helicopter.** The helicopter cannot be properly controlled. The game does not crash, and music and animations continue playing, but the helicopter does not respond to input. You also cannot return to the menu, so restarting the game is required. Included purely for fun.
+3. **Police helicopter.** The helicopter cannot be properly controlled. It does not respond to input, and you cannot return to the menu. Restarting the game is required.
 
-4. **Fire truck, Cross's Corvette, and traffic vehicles.** These vehicles are drivable but have no engine sound. The same issue is present in their NPC versions in the original game.
+4. **Missing engine sounds.** The Fire Truck, Cross's Corvette, and Logging Truck have no engine sound. This has been observed during testing.
 
-5. **Logging truck.** Driving this vehicle may cause the game to crash. During testing, crashes occurred after varying amounts of driving. The issue may be related to detaching the trailer, but this has not been confirmed. The engine sound is also missing. Included purely for fun.
+5. **Logging truck instability.** Driving the Logging Truck may cause the game to crash. The issue may be related to detaching its trailer, but this has not been confirmed.
 
-**Not all experimental vehicles have been tested.** Add them one at a time and always keep a backup of your save file.
+6. **Experimental visual parts.** Some spoilers, vinyls, and other customization options may not fit or display correctly on certain vehicles. Parts marked as compatible have been tested; other combinations are experimental.
 
----
+**Not all experimental vehicles and customization combinations have been tested.** Experiment at your own risk and always keep a backup of your save file.
 
 ## Credits & Sources
 
