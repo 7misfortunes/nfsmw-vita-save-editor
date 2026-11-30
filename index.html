@@ -1,6 +1,6 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFS MW Vita Save Editor</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}label{display:block;margin:8px 0}details{margin:12px 0}summary{font-weight:600;padding:6px 0}select{font:inherit;width:100%;padding:8px;margin:6px 0}input[type=checkbox]{width:auto}input,button{font:inherit;width:100%;box-sizing:border-box;padding:8px}fieldset{margin:12px 0}</style>
-<h2>NFS MW Vita: редактор сейва</h2><p>Сначала сделайте копию сейва.</p><input type="file" id="file"><p id="msg"></p><div id="form"></div><button id="save" hidden>Скачать изменённый сейв</button>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFS MW Vita Save Editor</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar h2{margin:0}.lang-switch{display:flex;gap:4px;flex-shrink:0}.lang-switch button{width:auto;min-width:44px;padding:6px 9px;font-size:14px}.lang-switch button.active{font-weight:700;outline:2px solid currentColor}body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}label{display:block;margin:8px 0}details{margin:12px 0}summary{font-weight:600;padding:6px 0}select{font:inherit;width:100%;padding:8px;margin:6px 0}input[type=checkbox]{width:auto}input,button{font:inherit;width:100%;box-sizing:border-box;padding:8px}fieldset{margin:12px 0}</style>
+<header class="topbar"><h2 id="appTitle">NFS MW Vita Save Editor</h2><nav class="lang-switch" aria-label="Language"><button type="button" id="lang-en" class="active" aria-pressed="true">EN</button><button type="button" id="lang-ru" aria-pressed="false">RU</button></nav></header><p id="backupHint">Create a backup of your save file first.</p><input type="file" id="file"><p id="msg"></p><div id="form"></div><button id="save" hidden>Download Modified Save</button>
 <script>
 /* SPDX-License-Identifier: GPL-3.0-only
    Таблицы деталей и лимитов тюнинга получены из nfs-mw-save-editor
@@ -122,14 +122,76 @@ function write(src,edit){
 /*END*/
 let data=null,info=null,fname="";
 const $=id=>document.getElementById(id);
+let currentLanguage = (() => {
+ try { return localStorage.getItem("nfsmw-vita-save-editor-language") || "en"; }
+ catch (_) { return "en"; }
+})();
+if (currentLanguage !== "ru" && currentLanguage !== "en") currentLanguage = "en";
+const EN = {
+ "NFS MW Vita: редактор сохранений":"NFS MW Vita Save Editor",
+ "Сначала сделайте резервную копию сохранения.":"Create a backup of your save file first.",
+ "Скачать изменённое сохранение":"Download Modified Save",
+ "Рейтинг (bounty)":"Bounty",
+ "Уровень розыска (1–5)":"Heat Level (1–5)", "Побеги":"Escapes", "Аресты":"Busts", "Страйки (арестов у машины)":"Vehicle Strike Count",
+ "Тормоза":"Brakes", "Двигатель":"Engine", "Нитро":"Nitrous (NOS)", "Нитро (NOS)":"Nitrous (NOS)", "Турбонаддув":"Turbo", "Подвеска":"Suspension", "Шины":"Tires", "Трансмиссия":"Transmission",
+ "Обвес кузова":"Body Kits", "Капот":"Hoods", "Спойлер":"Spoilers", "Диски":"Rims", "Воздухозаборник на крыше":"Roof Scoops", "Приборная панель":"Interior", "Винил":"Vinyls", "Наклейки":"Decals", "Покраска":"Paint", "Выход из тюрьмы":"Jail Release", "Доп. страйк (изъятие)":"Extra Strike (Impound)", "Возврат изъятой машины":"Impounded Car Return",
+ "Junkman: производительность":"Junkman: Performance", "Junkman: внешний вид":"Junkman: Visual", "Полицейские жетоны":"Police Tokens",
+ "Имя профиля":"Profile Name", "Наличные":"Cash", "Тюнинг":"Tuning", "Замена машины":"Replace Vehicle", "Заменить на выбранную":"Replace with Selected", "Максимальные уровни":"Max Upgrade Levels", "Добавить машину":"Add Vehicle", "Добавить в гараж карьеры":"Add to Career Garage",
+ "Стоковые":"Stock Vehicles", "Готовые сборки":"Preset Builds", "Экспериментальные (катсцены)":"Experimental (Cutscene) Vehicles", "Трафик":"Traffic", "Полиция":"Police", "Скрытые версии машин":"Hidden Vehicle Variants", "Высокий риск: фуры, прицепы, вертолёт":"High Risk: Trucks, Trailers & Helicopter",
+ "Машина заменена.":"Vehicle replaced.", "Машина добавлена.":"Vehicle added.", " Не забудьте скачать сохранение.":" Don't forget to download your save.", "Файл проверен.":"Save file validated.", "Готово. Имя файла должно быть: ":"Done. The filename must remain: ",
+ "Неизвестный тип жетона: ":"Unknown token type: ", "Жетоны: целое число от 0 до ":"Tokens must be a whole number between 0 and ", "Не хватает места: всего в инвентаре ":"Not enough space. Inventory capacity: ", " ячейки":" slots",
+ "Нет свободных блоков тюнинга":"No free tuning slots available", "Эта машина недоступна":"This vehicle is unavailable", "Машина не найдена":"Vehicle not found", "Гараж карьеры заполнен (25 записей)":"Career garage is full (25 slots)", "Нет свободных записей машин":"No free vehicle records available", "Тюнинг этой машины недоступен":"Tuning is unavailable for this vehicle", "Уровень детали: от 0 до ":"Upgrade level must be between 0 and ", "Junkman ставится только поверх купленной детали (уровень от 1)":"Junkman upgrades can only be applied to an installed part (level 1 or higher)", "Имя: 1–15 латинских букв и цифр":"Name must contain 1–15 Latin letters or digits", "Нужен профиль Vita-порта размером 62669 байт, а этот файл: ":"Expected a Vita port save file of 62,669 bytes. Actual file size: ", "Неизвестный заголовок":"Unrecognized save header", "Контрольная сумма не сходится: файл повреждён":"Checksum mismatch: the save file is corrupted or unsupported", "Розыск: от 1 до 5":"Heat level must be between 1 and 5",
+ "Модель 0x":"Model 0x", "Скрытые версии машин":"Hidden Vehicle Variants",
+ "BMW M3 GTR (медленная версия)":"BMW M3 GTR (Slow Version)", "BMW M3 GTR (тестовая скоростная)":"BMW M3 GTR (High-Speed Test Version)", "Mazda RX-8 (тестовая скоростная)":"Mazda RX-8 (High-Speed Test Version)",
+ "Скорая":"Ambulance", "Цементовоз":"Cement Mixer", "Коп (ghost)":"Cop (Ghost)", "Полицейский Corvette (ghost)":"Police Corvette (Ghost)", "Полицейский Corvette (напарник)":"Police Corvette (Partner)", "Полицейский Corvette (под прикрытием)":"Undercover Police Corvette", "Полицейский седан":"Police Sedan", "Полицейский седан (NIS LD)":"Police Sedan (NIS LD)", "Полицейский седан (NIS)":"Police Sedan (NIS)", "Полицейский GTO":"Police GTO", "Полицейский GTO (ghost)":"Police GTO (Ghost)", "Полицейский SUV":"Police SUV", "Полицейский SUV (лёгкий)":"Police SUV (Light)", "Полицейский SUV (патрульный)":"Police SUV (Patrol)", "Курьерский фургон":"Delivery Van", "Corvette Кросса":"Cross's Corvette", "Самосвал":"Dump Truck", "Пожарная машина":"Fire Truck", "Мусоровоз":"Garbage Truck", "Минивэн":"Minivan", "Фургон новостей":"News Van", "Пикап":"Pickup Truck", "Развозчик пиццы":"Pizza Delivery Car", "Полицейский вертолёт":"Police Helicopter", "Седан A":"Sedan A", "Седан B":"Sedan B", "Седан C":"Sedan C", "Фура":"Semi Truck", "Фура с цементом":"Cement Trailer Truck", "Фура с контейнером":"Container Truck", "Фура с ящиками":"Crate Truck", "Фура (катсцена)":"Semi Truck (Cutscene)", "Лесовоз":"Logging Truck", "Фура A":"Semi Truck A", "Фура B":"Semi Truck B", "Универсал":"Station Wagon", "Такси":"Taxi", "Автодом":"RV", "Купе":"Coupe", "Хэтчбек":"Hatchback", "Внедорожник":"SUV", "Фургон":"Van", "Прицеп с цементом":"Cement Trailer", "Прицеп-контейнер":"Container Trailer", "Прицеп с ящиками":"Crate Trailer", "Прицеп с брёвнами":"Logging Trailer", "Прицеп A":"Trailer A", "Прицеп B":"Trailer B", "Полицейский Corvette":"Police Corvette", "Mustang GT (демо)":"Mustang GT (Demo)",
+ "машина босса #":"Boss Car #", "вариант E3":"E3 Variant", "бонусная":"Bonus", " (сток)":" (Stock)", " (катсцена)":" (Cutscene)", "Black Edition":"Black Edition", "Castrol":"Castrol"
+};
+function tr(value) {
+ if (typeof value !== "string" || currentLanguage === "ru") return value;
+ if (EN[value] !== undefined) return EN[value];
+ for (const [ru, en] of Object.entries(EN)) {
+    if (ru && value.startsWith(ru)) {
+        value = en + value.slice(ru.length);
+        break;
+    }
+ }
+ let m = value.match(/^Машина (\d+): (.*)$/); if (m) return `Vehicle ${m[1]}: ${tr(m[2])}`;
+ m = value.match(/^\s*Junkman: (.*)$/); if (m) return `Junkman: ${tr(m[1])}`;
+ m = value.match(/^Blacklist #(\d+) · рейтинг проданных машин: (\d+)$/); if (m) return `Blacklist #${m[1]} · Sold Vehicle Bounty: ${m[2]}`;
+ value = value.replace(/машина босса #(\d+)/g, "Boss Car #$1")
+              .replace(/вариант E3/g, "E3 Variant")
+              .replace(/бонусная/g, "Bonus")
+              .replace(/ \(сток\)/g, " (Stock)")
+              .replace(/ \(катсцена\)/gi, " (Cutscene)");
+ m = value.match(/^(.*): допустимо от 0 до (\d+)$/); if (m) return `${tr(m[1])}: allowed range is 0–${m[2]}`;
+ m = value.match(/^Уровень детали: от 0 до (\d+)$/); if (m) return `Upgrade level must be between 0 and ${m[1]}`;
+ m = value.match(/^Нужен профиль Vita-порта размером 62669 байт, а этот файл: (\d+)$/); if (m) return `Expected a Vita port save file of 62,669 bytes. Actual file size: ${m[1]}`;
+ m = value.match(/^Не хватает места: всего в инвентаре (\d+) ячейки$/); if (m) return `Not enough space. Inventory capacity: ${m[1]} slots`;
+ m = value.match(/^Готово. Имя файла должно быть: (.*)$/); if (m) return `Done. The filename must remain: ${m[1]}`;
+ return value;
+}
+function setLanguage(lang, preserve=true) {
+ if (lang !== "ru" && lang !== "en") return;
+ let saved=[];
+ if (preserve && $("form")) saved=[...$("form").querySelectorAll("input")].map(i=>({k:i.dataset.k,s:i.dataset.s,p:i.dataset.p,t:i.dataset.t,type:i.type,value:i.value,checked:i.checked}));
+ currentLanguage=lang; document.documentElement.lang=lang;
+ try { localStorage.setItem("nfsmw-vita-save-editor-language",lang); } catch (_) {}
+ $("appTitle").textContent=tr("NFS MW Vita: редактор сохранений");
+ $("backupHint").textContent=tr("Сначала сделайте резервную копию сохранения.");
+ $("save").textContent=tr("Скачать изменённое сохранение");
+ for(const l of ["en","ru"]){const b=$("lang-"+l);b.classList.toggle("active",l===lang);b.setAttribute("aria-pressed",String(l===lang));}
+ if(data) render();
+ for(const old of saved){const target=[...$("form").querySelectorAll("input")].find(i=>i.dataset.k===old.k&&i.dataset.s===old.s&&i.dataset.p===old.p&&i.dataset.t===old.t&&i.type===old.type);if(target){target.value=old.value;target.checked=old.checked;}}
+}
+
 const F=[["bounty","Рейтинг (bounty)"],["heat","Уровень розыска (1–5)"],["escapes","Побеги"],["busts","Аресты"],["strikes","Страйки (арестов у машины)"]];
 const T={1:"Тормоза",2:"Двигатель",3:"Нитро (NOS)",4:"Турбонаддув",5:"Подвеска",6:"Шины",7:"Трансмиссия",8:"Обвес кузова",9:"Капот",10:"Спойлер",11:"Диски",12:"Воздухозаборник на крыше",13:"Приборная панель",14:"Винил",15:"Наклейки",16:"Покраска",17:"Выход из тюрьмы",20:"Доп. страйк (изъятие)",21:"Возврат изъятой машины"};
 const GROUPS=[["Junkman: производительность",1,7],["Junkman: внешний вид",8,16],["Полицейские жетоны",17,21]];
-function field(label,val,key,slot){const l=document.createElement("label");l.textContent=label;const i=document.createElement("input");i.type="number";i.step=key==="heat"?"0.1":"1";i.inputMode=key==="heat"?"decimal":"numeric";i.value=i.defaultValue=val;i.dataset.k=key;if(slot!==undefined)i.dataset.s=slot;l.append(i);return l;}
+function field(label,val,key,slot){const l=document.createElement("label");l.textContent=tr(label);const i=document.createElement("input");i.type="number";i.step=key==="heat"?"0.1":"1";i.inputMode=key==="heat"?"decimal":"numeric";i.value=i.defaultValue=val;i.dataset.k=key;if(slot!==undefined)i.dataset.s=slot;l.append(i);return l;}
 const P=["Шины","Тормоза","Подвеска","Трансмиссия","Двигатель","Турбонаддув","Нитро"];
-function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=tr(text);return e}
 function button(text,fn){const b=el("button",text);b.type="button";b.onclick=fn;return b}
-function picker(){const s=el("select");for(const g of ["Стоковые","Готовые сборки",XGROUP,"Трафик", "Полиция", "Скрытые версии машин", "Высокий риск: фуры, прицепы, вертолёт"]){const o=el("optgroup");o.label=g;for(const c of info.catalog.filter(c=>c.group===g)){const x=el("option",c.name);x.value=c.id;o.append(x)}s.append(o)}return s}
+function picker(){const s=el("select");for(const g of ["Стоковые","Готовые сборки",XGROUP,"Трафик", "Полиция", "Скрытые версии машин", "Высокий риск: фуры, прицепы, вертолёт"]){const o=el("optgroup");o.label=tr(g);for(const c of info.catalog.filter(c=>c.group===g)){const x=el("option",c.name);x.value=c.id;o.append(x)}s.append(o)}return s}
 function render(){const open=new Set([...$("form").querySelectorAll("details[open]")].map(x=>x.dataset.id));
  info=read(data);$("form").innerHTML="";
  const nl=el("label","Имя профиля"),n=el("input");n.maxLength=15;n.value=n.defaultValue=info.name;n.dataset.k="name";nl.append(n);
@@ -138,7 +200,7 @@ function render(){const open=new Set([...$("form").querySelectorAll("details[ope
  for(const [title,a,b] of GROUPS){const s=box("g"+a,title);for(const k in T)if(+k>=a&&+k<=b){const f=field(T[k],info.tokens[k],"token");f.lastChild.dataset.t=k;f.lastChild.min=0;s.append(f);}}
  for(const c of info.cars){const s=box("c"+c.slot,`Машина ${c.slot+1}: ${c.name}`);for(const [k,l] of F)s.append(field(l,+c[k].toFixed(2),k,c.slot));
   if(c.tune&&c.tune.caps.some(x=>x)){s.append(el("h4","Тюнинг"));c.tune.levels.forEach((lv,i)=>{const max=c.tune.caps[i];if(!max)return;const l=el("label",`${P[i]} (0–${max})`),q=el("input");q.type="number";q.min=0;q.max=max;q.value=q.defaultValue=lv;Object.assign(q.dataset,{k:"level",s:c.slot,p:i});l.append(q);
-     const jl=el("label"),j=el("input");j.type="checkbox";j.checked=j.defaultChecked=!!(c.tune.junk&(1<<i));Object.assign(j.dataset,{k:"junk",s:c.slot,p:i});jl.append(j," Junkman: "+P[i]);s.append(l,jl)});
+     const jl=el("label"),j=el("input");j.type="checkbox";j.checked=j.defaultChecked=!!(c.tune.junk&(1<<i));Object.assign(j.dataset,{k:"junk",s:c.slot,p:i});jl.append(j,tr(" Junkman: "+P[i]));s.append(l,jl)});
    s.append(button("Максимальные уровни",()=>{for(const q of s.querySelectorAll('[data-k="level"]'))q.value=q.max}));}
   s.append(el("h4","Замена машины"));const sel=picker();s.append(sel,button("Заменить на выбранную",()=>act({replace:[{slot:c.slot,id:sel.value}]},"Машина заменена.")));}
  const s=box("add","Добавить машину"),sel=picker();s.append(sel,button("Добавить в гараж карьеры",()=>act({add:[sel.value]},"Машина добавлена.")));
@@ -153,10 +215,12 @@ function collect(){const edit={cars:[]};
   if(k==="level"||k==="junk"){const c=car(i.dataset.s);c.tune||(c.tune={levels:{},junk:{}});c.tune[k==="level"?"levels":"junk"][i.dataset.p]=x;continue}
   if(i.dataset.s===undefined){edit[k]=x;continue}car(i.dataset.s)[k]=x;}
  return edit;}
-function fail(err){$("msg").textContent=err.message;alert(err.message)}
-function act(extra,done){try{data=write(write(data,collect()),extra);render();$("msg").textContent=done+" Не забудьте скачать сейв.";alert(done)}catch(err){fail(err)}}
+function fail(err){const message=tr(err.message);$("msg").textContent=message;alert(message)}
+function act(extra,done){try{data=write(write(data,collect()),extra);render();$("msg").textContent=tr(done)+tr(" Не забудьте скачать сохранение.");alert(tr(done))}catch(err){fail(err)}}
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("form").innerHTML="";$("save").hidden=true;
- try{data=new Uint8Array(await f.arrayBuffer());render();$("msg").textContent="Файл проверен.";}catch(err){$("msg").textContent=err.message}};
-$("save").onclick=()=>{try{data=write(data,collect());render();const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));a.download=info.name;a.click();$("msg").textContent="Готово. Имя файла должно быть: "+info.name;
+ try{data=new Uint8Array(await f.arrayBuffer());render();$("msg").textContent=tr("Файл проверен.");}catch(err){$("msg").textContent=tr(err.message)}};
+$("save").onclick=()=>{try{data=write(data,collect());render();const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));a.download=info.name;a.click();$("msg").textContent=tr("Готово. Имя файла должно быть: ")+info.name;
 }catch(err){fail(err)}};
+$("lang-en").onclick=()=>setLanguage("en");$("lang-ru").onclick=()=>setLanguage("ru");
+setLanguage(currentLanguage,false);
 </script></html>
