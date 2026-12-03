@@ -1,6 +1,152 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFS MW Vita Save Editor</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar h2{margin:0}.lang-switch{display:flex;gap:4px;flex-shrink:0}.lang-switch button{width:auto;min-width:44px;padding:6px 9px;font-size:14px}.lang-switch button.active{font-weight:700;outline:2px solid currentColor}body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}label{display:block;margin:8px 0}details{margin:12px 0}details details{margin-left:2px;padding-left:10px;border-left:2px solid #8886}summary{font-weight:600;padding:6px 0}select{font:inherit;width:100%;padding:8px;margin:6px 0}input[type=checkbox]{width:auto}#msg:not(:empty){position:sticky;top:0;background:Canvas;color:CanvasText;border:1px solid;padding:8px;z-index:1}.swatch{height:24px;border:1px solid;border-radius:6px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:8px}fieldset{margin:12px 0}</style>
-<header class="topbar"><h2 id="appTitle">NFS MW Vita Save Editor</h2><nav class="lang-switch" aria-label="Language"><button type="button" id="lang-en" class="active" aria-pressed="true">EN</button><button type="button" id="lang-ru" aria-pressed="false">RU</button></nav></header><p id="backupHint">Create a backup of your save file first.</p><input type="file" id="file"><p id="msg"></p><div id="form"></div><button id="save" hidden>Download Modified Save</button>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>NFS MW Vita Save Editor</title>
+<style>
+:root{color-scheme:dark;--g:#9fd13c;--g2:#3f4d18;--g3:#252d0e;--w:#f4f6ee;--dim:#a9b88a;--amber:#ffc23d;--red:#ff5d4d;--bar:68px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#000}
+body{margin:0;background:#000;color:var(--w);font:700 15px/1.4 "Eurostile","Square 721","Roboto","Segoe UI",system-ui,sans-serif;letter-spacing:.03em;padding:0 10px calc(var(--bar) + 24px + env(safe-area-inset-bottom));max-width:1180px;margin:auto}
+h2,h4,summary,button,.viewtitle,.menu,.sheet,legend{text-transform:uppercase}
+.topbar{display:flex;align-items:center;gap:10px;background:var(--g);color:#000;margin-top:8px;padding:8px 8px 8px 14px;min-height:64px}
+.topbar .titles{flex:1;min-width:0}
+.viewtitle{font-size:21px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.topbar h2{margin:0;font-size:11px;letter-spacing:.08em}
+.lang-switch{display:flex;gap:4px;flex-shrink:0}
+.lang-switch button{width:46px;min-height:44px;padding:0;background:transparent;color:#000;border:2px solid #000}
+.lang-switch button.active{background:#000;color:var(--g)}
+.qrcar{margin:6px 0;padding:6px 8px;background:var(--g3)}
+.pair{display:flex;gap:8px}
+.dots{height:6px;margin:10px 0;background:repeating-linear-gradient(90deg,var(--g) 0 6px,transparent 6px 11px)}
+.sheet{padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:2px 16px;color:var(--g);background:repeating-linear-gradient(-45deg,var(--g3) 0 12px,#2f3912 12px 24px);background-size:100% 100%;animation:reveal .4s both}
+.sheet div{overflow-wrap:anywhere}
+.sheet div:nth-child(-n+2){color:var(--w)}
+.menu{display:flex;flex-direction:column;margin:0}
+.menu h4{margin:0 0 4px;padding:0 14px;border:0;color:var(--g)}
+.menu button{display:flex;align-items:center;gap:12px;background:none;border:0;margin:0;text-align:left;color:var(--g);padding:8px 14px;min-height:44px;animation:reveal .3s both}
+.menu button::before{content:"";width:15px;height:15px;background:var(--g);flex-shrink:0}
+.menu button[aria-current=page]{background:var(--g2);color:var(--w)}
+.menu button[aria-current=page]::before{background:radial-gradient(circle,#000 0 4px,var(--g) 4.5px);animation:blink 1s steps(2) infinite}
+.menu button:nth-of-type(2){animation-delay:.05s}.menu button:nth-of-type(3){animation-delay:.1s}.menu button:nth-of-type(4){animation-delay:.15s}.menu button:nth-of-type(5){animation-delay:.2s}.menu button:nth-of-type(6){animation-delay:.25s}.menu button:nth-of-type(7){animation-delay:.3s}
+#start{margin-top:14px;text-align:center}
+.emblem{width:96px;height:96px;margin:28px auto 16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:repeating-linear-gradient(90deg,var(--g) 0 4px,transparent 4px 8px)}
+.signin{border:5px solid var(--g);max-width:420px;margin:16px auto;padding:14px}
+#backupHint{color:var(--amber);margin:6px 0 12px}
+body.loaded #start{margin-top:18px;text-align:left;border-top:1px solid var(--g2);padding-top:8px}
+body.loaded .emblem,body.loaded #emptyText{display:none}
+body.loaded .signin{border:0;padding:0;margin:0}
+body.loaded:not([data-view=home]) #start,body:not(.loaded) #app{display:none}
+body.loaded[data-view=home] #content,body.loaded:not([data-view=home]) aside{display:none}
+.pane{animation:reveal .25s both}
+.pane:not(.on){display:none}
+button,input,select{font:inherit;letter-spacing:inherit}
+button{width:100%;min-height:46px;margin:6px 0;padding:8px 12px;background:var(--g2);color:var(--g);border:2px solid var(--g);cursor:pointer}
+@media(hover:hover){#form button:hover:not(:disabled):not([aria-pressed=true]),#hist button:hover:not(:disabled),#tools button:hover:not(:disabled),.actionbar button:hover{background:var(--g);color:#000}.menu button:hover{background:var(--g2);color:var(--w)}}
+button:disabled{opacity:.4;cursor:default}
+input,select{width:100%;min-height:46px;padding:8px 10px;margin:4px 0;background:#000;color:var(--w);border:1px solid #66802c;border-radius:0;font-size:16px}
+option,optgroup{background:#10140a;color:var(--w)}
+input[type=checkbox]{appearance:none;width:22px;height:22px;min-height:22px;margin:0;flex-shrink:0;padding:0;border:3px solid var(--g);background:#000;cursor:pointer}
+input[type=checkbox]:checked{background:radial-gradient(circle,#000 0 3px,var(--g) 3.5px)}
+input[type=checkbox]:disabled{opacity:.35}
+input[type=file]{padding:6px;border:1px dashed var(--g);font-size:14px}
+input::file-selector-button{font:inherit;min-height:36px;margin-right:10px;background:var(--g);color:#000;border:0;padding:4px 12px;text-transform:uppercase;cursor:pointer}
+:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+label{display:block;margin:6px 0;color:var(--g)}
+label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 8px;color:var(--w);cursor:pointer}
+label:has(>input[type=checkbox]):nth-of-type(odd){background:var(--g3)}
+label:has(>input[type=number]){display:grid;grid-template-columns:1fr minmax(110px,42%);align-items:center;gap:8px;padding:2px 8px;margin:2px 0}
+label:has(>input[type=number]):nth-of-type(odd){background:var(--g3)}
+label>input[type=number]{text-align:right}
+p{margin:8px;color:var(--dim);font-weight:500}
+h4{margin:20px 0 6px;padding:4px 8px;border-bottom:4px dotted var(--g);color:var(--g)}
+details{margin:8px 0}
+summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:46px;padding:8px 10px;background:var(--g3);color:var(--g);cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";width:12px;flex-shrink:0}
+details[open]>summary{background:var(--g2);color:var(--w)}
+details[open]>summary::before{content:"▾"}
+details details{padding-left:8px;border-left:3px solid var(--g2)}
+.pane>details{padding:0;border:0;margin-top:0}
+.pane>details>summary{background:var(--g);color:#000}
+.car>summary{border-top:4px dotted var(--g);padding-top:10px}
+.car>summary .name{flex:1;min-width:60%}
+.chip{font-size:12px;padding:1px 7px;border:1px solid currentColor;color:var(--g);white-space:nowrap}
+.chip.cur{background:var(--g);border-color:var(--g);color:#000}
+.car{margin-bottom:14px}
+.makecur{border:2px solid var(--g)}
+.swatch{height:20px;border:1px solid var(--dim);margin:0 0 8px}
+.warn,.danger{border-left:6px solid var(--amber);background:#2b2105;color:#ffe2a1;padding:8px 10px;margin:8px 0}
+.danger{border-color:var(--red);background:#310d09;color:#ffc9c2}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.segmented button[aria-pressed=true]{background:var(--g);color:#000}
+.sets>details>summary{display:none}
+.sets>details{border:0;padding:0}
+.slider{padding:6px 8px;margin:6px 0;background:var(--g3)}
+.slider .head{display:flex;align-items:center;gap:8px}
+.slider .head span:first-child{flex:1;color:var(--g)}
+.slider .head button{width:46px;margin:0;flex-shrink:0;font-size:18px;padding:0}
+.slider .ctl{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}
+.slider input[type=number]{text-align:right;margin:0}
+.track{min-width:0}
+.slider input[type=range]{width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--g);touch-action:pan-y;display:block}
+.zone{position:relative;height:6px;margin:-10px 10px 0;background:#000}
+.zone::before{content:"";position:absolute;left:25%;right:25%;top:0;bottom:0;background:var(--g)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin:2px 2px 0}
+.over{font-size:11px;color:#000;background:var(--amber);padding:0 6px}
+.slider.out input{border-color:var(--amber);accent-color:var(--amber)}
+#hist .row{display:flex;gap:8px}
+#hist .hl{max-height:40vh;overflow:auto}
+#hist .hl button{text-align:left;margin:2px 0;text-transform:none}
+#hist .cur{background:var(--g);color:#000}
+#tools pre{background:var(--g3);padding:10px;color:var(--w)}
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#000;padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+.actionbar .inner{max-width:1160px;margin:auto}
+.actionbar .dots{margin:0 0 8px}
+.actionbar .row{display:flex;gap:8px;align-items:stretch}
+.actionbar button{margin:0;line-height:1.2}
+#back{width:auto;flex-shrink:0;display:flex;align-items:center;gap:8px}
+#back kbd{font:inherit;font-size:11px;border:2px solid currentColor;border-radius:4px;padding:0 4px}
+#save{flex:1;font-size:14px}
+.casefile{align-self:center;margin-left:auto;text-align:right;color:var(--w);font-size:12px;text-transform:uppercase;overflow-wrap:anywhere}
+body:not(.loaded) .actionbar,body[data-view=home] #back{display:none}
+body[data-view]:not([data-view=home]) .casefile{display:none}
+#msg:not(:empty){position:fixed;left:10px;right:10px;bottom:calc(var(--bar) + 18px + env(safe-area-inset-bottom));max-width:640px;margin:auto;z-index:15;max-height:35vh;overflow:auto;padding:12px 40px 12px 14px;background:#18200a;color:var(--w);border:2px solid var(--g);cursor:pointer}
+#msg:not(:empty)::after{content:"✕";position:absolute;right:12px;top:10px}
+#msg[data-type=error]:not(:empty){background:#310d09;border-color:var(--red)}
+#busy{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;justify-content:center;padding:24px;text-transform:uppercase;color:var(--g)}
+#busy .box{width:100%;max-width:420px;margin:auto}
+#busyLines div{animation:reveal .25s both}
+#busyLines div:nth-child(2){animation-delay:.15s}
+#busyLines div:nth-child(3){animation-delay:.3s}
+.progress{height:14px;border:2px solid var(--g);margin-top:14px;overflow:hidden}
+.progress i{display:block;height:100%;width:200%;background:repeating-linear-gradient(90deg,var(--g) 0 10px,transparent 10px 15px);animation:run .6s linear infinite;will-change:transform}
+@keyframes run{from{transform:translateX(-60px)}to{transform:translateX(0)}}
+@keyframes reveal{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:.55}}
+@media(min-width:900px){
+ body.loaded #app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+ body.loaded[data-view] aside{display:block;position:sticky;top:10px;max-height:calc(100vh - var(--bar) - 36px);overflow:auto}
+ body.loaded[data-view] #content{display:block}
+ body.loaded:not([data-view=home]) #start,body.loaded #start{display:block;max-width:330px}
+ body.loaded #back{display:none}
+ body[data-view] .casefile{display:block}
+ #save{flex:0 1 420px;order:2}
+ .casefile{margin:0 auto 0 0}
+ .sheet{grid-template-columns:1fr}
+ #msg:not(:empty){left:auto;right:20px;margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<header class="topbar"><div class="titles"><div class="viewtitle" id="viewTitle">Rap Sheet</div><h2 id="appTitle">NFS MW Vita Save Editor</h2></div><nav class="lang-switch" aria-label="Language"><button type="button" id="lang-en" class="active" aria-pressed="true">EN</button><button type="button" id="lang-ru" aria-pressed="false">RU</button></nav></header>
+<div class="dots"></div>
+<main>
+<div id="app">
+<aside><div class="sheet" id="sheet"></div><div class="dots"></div><nav class="menu" id="menu"></nav></aside>
+<div id="content"><div id="form"></div><div class="pane" id="toolspane"><div id="hist" hidden></div><div id="tools" hidden></div></div></div>
+</div>
+<section id="start"><div class="emblem" aria-hidden="true"></div><p id="emptyText"></p><div class="signin"><p id="backupHint">Create a backup of your save file first.</p><input type="file" id="file" aria-label="Save file"></div></section>
+</main>
+<p id="msg" role="status" aria-live="polite"></p>
+<footer class="actionbar"><div class="inner"><div class="dots"></div><div class="row"><button type="button" id="back"><kbd>Esc</kbd><span id="backText">Back</span></button><button type="button" id="save" hidden>Download Modified Save</button><div class="casefile" id="casefile"></div></div></div></footer>
+<div id="busy" role="alert" aria-busy="true" hidden><div class="box"><div id="busyLines"></div><div class="progress"><i></i></div></div></div>
 <script>
 /* SPDX-License-Identifier: GPL-3.0-only
    Таблицы деталей и лимитов тюнинга получены из nfs-mw-save-editor
@@ -70,6 +216,28 @@ const VINYLS=[["Flames",[[4547,"Flame 1"],[4548,"Flame 2"],[4549,"Flame 3"],[455
 const VCOLORS=[[3809,"№1","#ffffff"],[3810,"№2","#4f4f4f"],[3811,"№3","#fffbe0"],[3812,"№4","#ff5c5c"],[3813,"№5","#ff9f5c"],[3814,"№6","#ffcd5c"],[3815,"№7","#ffe25c"],[3816,"№8","#fffa5c"],[3817,"№9","#d0f368"],[3818,"№10","#c8ff9e"],[3819,"№11","#a7f8ae"],[3820,"№12","#68f3ae"],[3821,"№13","#68f3e7"],[3822,"№14","#68c4f3"],[3823,"№15","#689df3"],[3824,"№16","#5070bc"],[3825,"№17","#c15cff"],[3826,"№18","#f368f3"],[3827,"№19","#f368b9"],[3828,"№20","#d7402b"],[3829,"№21","#c0cfd4"],[3830,"№22","#353535"],[3831,"№23","#cdc1b5"],[3832,"№24","#d10707"],[3833,"№25","#d65100"],[3834,"№26","#d68d00"],[3835,"№27","#f8ca00"],[3836,"№28","#f8ef00"],[3837,"№29","#91b721"],[3838,"№30","#6eff00"],[3839,"№31","#21b72e"],[3840,"№32","#21b76c"],[3841,"№33","#21b7aa"],[3842,"№34","#2185b7"],[3843,"№35","#2146b7"],[3844,"№36","#24198d"],[3845,"№37","#810fc9"],[3846,"№38","#b721b7"],[3847,"№39","#d8007d"],[3848,"№40","#a62300"],[3849,"№41","#b7b7b7"],[3850,"№42","#131b1f"],[3851,"№43","#6c5e50"],[3852,"№44","#900007"],[3853,"№45","#5f2700"],[3854,"№46","#5f4200"],[3855,"№47","#8f7c27"],[3856,"№48","#868100"],[3857,"№49","#475f00"],[3858,"№50","#3c8c00"],[3859,"№51","#005f08"],[3860,"№52","#005f2f"],[3861,"№53","#005f57"],[3862,"№54","#003f5f"],[3863,"№55","#00185f"],[3864,"№56","#070049"],[3865,"№57","#3a005f"],[3866,"№58","#5f005f"],[3867,"№59","#5f0037"],[3868,"№60","#5f0001"],[3869,"№61","#7d7d7d"],[3870,"№62","#000000"],[3871,"№63","#2c2721"],[3872,"№64","#260000"],[3873,"№65","#261000"],[3874,"№66","#261b00"],[3875,"№67","#261f00"],[3876,"№68","#262500"],[3877,"№69","#1c2600"],[3878,"№70","#111c09"],[3879,"№71","#002603"],[3880,"№72","#002613"],[3881,"№73","#002623"],[3882,"№74","#001926"],[3883,"№75","#000a26"],[3884,"№76","#03001d"],[3885,"№77","#180026"],[3886,"№78","#260026"],[3887,"№79","#260016"],[3888,"№80","#260000"]];
 const RIMCOLORS=[["Набор 1",[[3889,"№1 (1)","#ffffff"],[3890,"№2 (1)","#f4f4df"],[3891,"№3 (1)","#c0cfd4"],[3892,"№4 (1)","#b3b3b3"],[3893,"№5 (1)","#6e6e6e"],[3894,"№6 (1)","#303030"],[3895,"№7 (1)","#000000"],[3896,"№8 (1)","#baa15d"],[3897,"№9 (1)","#856a35"],[3898,"№10 (1)","#57441f"],[3899,"№11 (1)","#2b220f"],[3900,"№12 (1)","#d10707"],[3901,"№13 (1)","#d65100"],[3902,"№14 (1)","#f8ef00"],[3903,"№15 (1)","#1c3c1f"],[3904,"№16 (1)","#2185b7"],[3905,"№17 (1)","#24198d"],[3906,"№18 (1)","#2e0547"],[3907,"№19 (1)","#d8007d"],[3908,"№20 (1)","#a62300"]]],["Набор 2",[[3909,"№1 (2)","#ffffff"],[3910,"№2 (2)","#f4f4df"],[3911,"№3 (2)","#c0cfd4"],[3912,"№4 (2)","#b3b3b3"],[3913,"№5 (2)","#6e6e6e"],[3914,"№6 (2)","#303030"],[3915,"№7 (2)","#000000"],[3916,"№8 (2)","#baa15d"],[3917,"№9 (2)","#856a35"],[3918,"№10 (2)","#57441f"],[3919,"№11 (2)","#2b220f"],[3920,"№12 (2)","#d10707"],[3921,"№13 (2)","#d65100"],[3922,"№14 (2)","#f8ef00"],[3923,"№15 (2)","#1c3c1f"],[3924,"№16 (2)","#2185b7"],[3925,"№17 (2)","#24198d"],[3926,"№18 (2)","#2e0547"],[3927,"№19 (2)","#d8007d"],[3928,"№20 (2)","#a62300"]]],["Набор 3",[[3929,"№1 (3)","#ffffff"],[3930,"№2 (3)","#f4f4df"],[3931,"№3 (3)","#c0cfd4"],[3932,"№4 (3)","#b3b3b3"],[3933,"№5 (3)","#6e6e6e"],[3934,"№6 (3)","#303030"],[3935,"№7 (3)","#000000"],[3936,"№8 (3)","#baa15d"],[3937,"№9 (3)","#856a35"],[3938,"№10 (3)","#57441f"],[3939,"№11 (3)","#2b220f"],[3940,"№12 (3)","#d10707"],[3941,"№13 (3)","#d65100"],[3942,"№14 (3)","#f8ef00"],[3943,"№15 (3)","#1c3c1f"],[3944,"№16 (3)","#2185b7"],[3945,"№17 (3)","#24198d"],[3946,"№18 (3)","#2e0547"],[3947,"№19 (3)","#d8007d"],[3948,"№20 (3)","#a62300"]]]];
 const TINTS=[[5411,"No Window Tint"],[5412,"Light Black"],[5413,"Light Green"],[5414,"Medium Black"],[5415,"Medium Green"],[5416,"Medium Blue"],[5417,"Medium Red"],[5418,"Dark Black"],[5419,"Dark Green"],[5420,"Dark Blue"],[5421,"Dark Red"],[5422,"Dark Yellow"],[5423,"Dark Aqua"],[5424,"Dark Coral"],[5425,"Dark Orange"],[5426,"Dark Magenta"],[5427,"Dark Lime"],[5428,"Dark Purple"],[5429,"Dark Gold"],[5430,"Dark Pearl Black"],[5431,"Dark Pearl Green"],[5432,"Dark Pearl Blue"],[5433,"Dark Pearl Red"],[5434,"Dark Pearl Yellow"],[5435,"Dark Pearl Aqua"],[5436,"Dark Pearl Coral"],[5437,"Dark Pearl Orange"],[5438,"Dark Pearl Magenta"],[5439,"Dark Pearl Lime"],[5440,"Dark Pearl Purple"],[5441,"Dark Pearl Gold"]];
+
+// ---- Регулировка (3 набора × 7 ползунков), флаги карьеры, Магазин ----
+const SLIDERS=0x138, ACTIVETUNE=0x18C, UNLOCKALL=0xE879, UNLOCKTAB=0x555D, FLAGS=0x402B, BONUSBITS=(1<<15)|(1<<16)|(1<<18);
+const STAGEUNLOCK={"1": "000034344334566604400004000000000000000060011020300000000", "2": "000034344334566604400004000000000000000060011020300000000", "3": "000034343234566604400004000000000000000060011020300000000", "4": "000034343234566604400004000000000000000060011020300000000", "5": "000033333234566604400004000000000000000060011020300000000", "6": "000033233223556504400004000000000000000060011020300000000", "7": "000033232223556503400004000000000000000060011020300000000", "8": "000022232223456403400004000000000000000050011020300000000", "9": "000022222222345402300004000000000000000050011020300000000", "10": "000012222122344302300003000000000000000040011020300000000", "11": "000012122112233301300003000000000000000040011020300000000", "12": "000012121112233201200002000000000000000030011020000000000", "13": "000011111111122201200002000000000000000030001000000000000", "14": "000001111011122100100002000000000000000020000000000000000", "15": "000001011001111100100001000000000000000010000000000000000"};
+const RACEALL=0x429D, TRACKBITS={qrtracks:4,careertracks:8,onlinetracks:16}, BKBIT=1<<13;
+const allTracks=(v,bit)=>{let any=false;for(let i=0;i<300;i++){const o=RACEALL+i*16;if(!v.getUint32(o,true))continue;any=true;if(!(v.getUint32(o+4,true)&bit))return false}return any};
+const BEATENBIT=1<<14;
+const SLIDERLIMIT=10; // |значение| в единицах игры; на экране ×5 (игра показывает от −5 до +5)
+function readSliders(d,v,slot){const c=owned(v,slot);if(!c||c.cus>=75)return null;const o=CUS+c.cus*CSIZE;
+  const sets=[0,1,2].map(p=>[0,1,2,3,4,5,6].map(i=>v.getFloat32(o+SLIDERS+p*28+i*4,true)));
+  const active=v.getUint32(o+ACTIVETUNE,true);return {sets,active:active<3?active:0};}
+function writeSliders(d,v,slot,edit){const cur=readSliders(d,v,slot);if(!cur)throw Error("Регулировка этой машины недоступна");const o=CUS+owned(v,slot).cus*CSIZE;
+  for(const [p,list] of Object.entries(edit.sets||{}))for(const [i,x] of Object.entries(list)){
+    if(!(+p>=0&&+p<3&&+i>=0&&+i<7)||!Number.isFinite(x))throw Error("Регулировка: число");v.setFloat32(o+SLIDERS+p*28+i*4,x,true);}
+  if(edit.active!==undefined){if(![0,1,2].includes(edit.active))throw Error("Неизвестный набор регулировки");v.setUint32(o+ACTIVETUNE,edit.active,true);}}
+// Raises shop unlock levels to what the game has at the start of this rival's chapter (never lowers)
+function applyShop(d,v,bin){const t=STAGEUNLOCK[bin];if(!t)return;
+  for(let i=0;i<57;i++){const o=UNLOCKTAB+i*8,l=parseInt(t[i],16);if(d[o]<l){d[o]=l;d[o+1]=l;d[o+2]=0;d[o+4]=l;d[o+5]=l;d[o+6]=0;}}}
+const EXTRAMARK="Экспериментально: ";
+function addExtra(own,cat){const f=PAINTS_BY_FINISH(),x=[["tint",EXTRAMARK+"тонировка",TINTS],...f.map(([n,l])=>["body",EXTRAMARK+"кузов ("+n+")",l]),["service",EXTRAMARK+"служебные",[[3807,"Traffic"],[3808,"Cop"]]],["vinyl",EXTRAMARK+"цвета винила",VCOLORS],...RIMCOLORS.map(g=>["rim",EXTRAMARK+"цвета дисков ("+g[0]+")",g[1]]),["hud",EXTRAMARK+"цвета приборов",HUDCOLORS]];
+  return [...own,...x.filter(g=>g[0]!==cat).map(g=>[g[1],g[2]])];}
+const PAINTS_BY_FINISH=()=>Object.keys(FINISH).map(f=>[FINISH[f],PAINTS.filter(p=>p[1]===f).map(p=>[p[0],FINISH[f]+" "+p[2],p[3]])]);
 const HUDS=[[10068,"Stock"],[10069,"Sonic"],[10070,"Apex"],[10071,"Warp"],[10072,"Vision"],[10073,"Boost"],[10074,"Double-Clutch"],[10075,"Brakestand"],[10076,"Hairpin"],[10077,"Glint"],[10078,"Slipstream"]];
 const HUDCOLORS=[[7791,"White","#ffffff"],[7792,"Gray","#707070"],[7793,"Orange","#ffc373"],[7794,"Red","#f95631"],[7795,"Pink","#eda3c4"],[7796,"Cyan","#6fd4fc"],[7797,"Lime","#bdef42"],[7798,"Seafoam","#00d9cc"],[7799,"Indigo","#0c79eb"],[7800,"Purple","#aea6fb"]];
 const DECALBRANDS=["5Zigen","A'PEX Integration","ABS Dynamics","AC Autotechnic","ADR Wheels","Advanced Clutch Technology","Advanced Engine Management","Alpine","Apex Springs","Araxis Performance","Arospeed","Audiobahn","Avus","B&M Racing","BBS","Bilstein","Borla","Brembo","Bride","Castrol","Ceramicool","Chrom & Flammen","Clutch Masters","Cold Fusion","Comptech","Crower Cams","DC Sports","Distilled","Do-Luck","Edelbrock","Eibach Springs","Elaborare","Endless USA","Enkei","Eurolite","Extreme Dimensions","Extreme Technologies","Fastbrakes","Fidanza","GReddy","Gentera","H&R Springs","Hedman Hedders","Henshin Auto","HKS USA","HP Racing","Iceman Intakes","Import Racer","Import Tuner","Injen","Intrax Suspension","Jackson Racing","Japan Tuning","JIC - Magic","JL Audio","JSP America","Kenwood","Koni","König","KVR Performance","KYB America","KZR Performance","Löwenhart","Magnaflow","Matrix Racing","Maxi Tuning","Modified Magazine","Momo","Neuspeed","NFS Most Wanted","Nitrous Express","Nology Engineering","O.Z. Wheels","PIAA","Power Slot","Racing Hart Wheels","Rev Hard","Revo Technik","RKSport","RO_JA Wheels","Sport Compact Car","Scorpion Exhausts","Skunk2 Racing","SLP Performance Parts","Sparco","Super Street","Stillen","Stoptech","Stratospeed","Thermal","TODA","Toyo Tires","Tuner Transformation","Turbonetics","Unorthodox Racing","Venom","VIS Racing","VOLK","Weld Racing","XS Engineering","Yokohama","ZEX"];
@@ -78,16 +246,21 @@ const DECALS=DECALBRANDS.flatMap((n,i)=>[[3001+i*2,n+" (black)"],[3002+i*2,n+" (
 const DIGIT1=3205,DIGIT2=3215; // левая и правая цифра номера
 // [слот наклейки, слот геометрии машины, подпись]
 const DECALSLOTS=[[83,70,"Лобовое стекло"],[91,71,"Заднее стекло"],...[0,1,2,3,4,5].map(n=>[99+n,72,"Левая дверь, слот "+(n+1)]),...[0,1,2,3,4,5].map(n=>[107+n,73,"Правая дверь, слот "+(n+1)]),[115,74,"Левое заднее крыло"],[123,75,"Правое заднее крыло"]];
-const STYLEFIELDS=[["rim","Покраска дисков"],["vinyl","Винил"],["vcolor1","Цвет винила 1"],["vcolor2","Цвет винила 2"],["tint","Тонировка"],["hud","Приборы"],["hudback","Цвет циферблата"],["hudneedle","Цвет стрелки"],["hudmarks","Цвет шкалы"]];
+const STYLEFIELDS=[["rim","Покраска дисков"],["vinyl","Винил"],["vcolor1","Цвет винила 1"],["vcolor2","Цвет винила 2"],["vcolor3","Цвет винила 3"],["vcolor4","Цвет винила 4"],["tint","Тонировка"],["hud","Приборы"],["hudback","Цвет циферблата"],["hudneedle","Цвет стрелки"],["hudmarks","Цвет шкалы"]];
 const LOOKSLOT={paint:76,wheels:66,body:23,spoiler:44,hood:63,roof:62,vinyl:77,rim:78,vcolor1:79,vcolor2:80,tint:131,hud:132,hudback:133,hudneedle:134,hudmarks:135};
 for(const [s] of DECALSLOTS)LOOKSLOT["d"+s]=s;
-LOOKSLOT.number=105;
+LOOKSLOT.number=105;LOOKSLOT.vcolor3=81;LOOKSLOT.vcolor4=82;
+// дополнительные слоты декалей (в меню игры у этих зон только первый)
+const DECALEXTRA=[[84,70,"Лобовое стекло"],[92,71,"Заднее стекло"],[116,74,"Левое заднее крыло"],[124,75,"Правое заднее крыло"]].flatMap(([f,g,t])=>Array.from({length:7},(_,n)=>[f+n,g,t+", слот "+(n+2)]));
+for(const [x] of DECALEXTRA)LOOKSLOT["d"+x]=x;
 const range=(start,names)=>names.map((n,i)=>[start+i,n]);
 function carType(m){const i=m[2].findIndex((x,i)=>i%2===0&&x===23);if(i<0)return null;const b=m[2][i+1];return Object.keys(CARPARTS).find(t=>b>=CARPARTS[t][0]&&b<CARPARTS[t][0]+BODYNAMES.length)||null}
 // Допустимые значения по слотам: [[заголовок группы, [[индекс, название],...]],...]
 function lookOptions(m){const t=carType(m),o={paint:[["",PAINTS.map(p=>[p[0],p])]],wheels:[["",[[stockWheel(m),"Стоковые"],...WHEELS]]]};const one=l=>[["",l]];
   Object.assign(o,{rim:[["Заводские",[[-1,"Заводской цвет"]]],...RIMCOLORS],vinyl:[["Заводские",[[-1,"Без винила"]]],...VINYLS],vcolor1:one(VCOLORS),vcolor2:one(VCOLORS),tint:one(TINTS),hud:one(HUDS),hudback:one(HUDCOLORS),hudneedle:one(HUDCOLORS),hudmarks:one(HUDCOLORS)});
-  for(const [s] of DECALSLOTS)o["d"+s]=[["",[[-1,"Нет наклейки"],...DECALS]]];
+  for(const [s] of [...DECALSLOTS,...DECALEXTRA])o["d"+s]=[["",[[-1,"Нет наклейки"],...DECALS]]];
+  o.vcolor3=one(VCOLORS);o.vcolor4=one(VCOLORS);
+  for(const [k,cat] of [["paint","body"],["tint","tint"],["rim","rim"],["vcolor1","vinyl"],["vcolor2","vinyl"],["vcolor3","vinyl"],["vcolor4","vinyl"],["hudback","hud"],["hudneedle","hud"],["hudmarks","hud"]])o[k]=addExtra(o[k],cat);
   o.number=[["",[[-1,"Нет номера"],...Array.from({length:100},(_,n)=>[n,String(n).padStart(2,"0")])]]];
   if(!t)return o;
   const [body,hood,spoiler]=CARPARTS[t],native=NATIVESPOILER[t];
@@ -102,7 +275,7 @@ function readLook(d,v,slot){const c=owned(v,slot);if(!c||c.cus>=75||!MODELS[c.ke
   const a=look.number-DIGIT1,b=v.getInt16(o+106*2,true)-DIGIT2;look.number=a>=0&&a<10&&b>=0&&b<10?a*10+b:-1;return look;}
 function needGeometry(v,o,m,slot){if(v.getInt16(o+slot*2,true)>=0)return;const i=m[2].findIndex((x,i)=>i%2===0&&x===slot);if(i>=0)v.setInt16(o+slot*2,m[2][i+1],true);}
 function writeLook(d,v,slot,look){if(!readLook(d,v,slot))throw Error("Внешний вид этой машины недоступен");const c=owned(v,slot),o=CUS+c.cus*CSIZE,opts=lookOptions(MODELS[c.key]);
-  for(const [k,value] of Object.entries(look)){if(!opts[k]||!opts[k].some(g=>g[1].some(x=>x[0]===value)))throw Error("Недопустимая деталь для этой машины");const m=MODELS[c.key],decal=DECALSLOTS.find(x=>"d"+x[0]===k);
+  for(const [k,value] of Object.entries(look)){if(!opts[k]||!opts[k].some(g=>g[1].some(x=>x[0]===value)))throw Error("Недопустимая деталь для этой машины");const m=MODELS[c.key],decal=[...DECALSLOTS,...DECALEXTRA].find(x=>"d"+x[0]===k);
     if(k==="number"){for(const [s,g] of [[105,72],[113,73]]){v.setInt16(o+s*2,value<0?-1:DIGIT1+Math.floor(value/10),true);v.setInt16(o+s*2+2,value<0?-1:DIGIT2+value%10,true);if(value>=0)needGeometry(v,o,m,g)}continue}
     v.setInt16(o+LOOKSLOT[k]*2,value,true);if(decal&&value>=0)needGeometry(v,o,m,decal[1]);}
   if(look.vinyl>=0)for(const [s,i] of [[79,0],[80,2],[82,0]])if(v.getInt16(o+s*2,true)<0)v.setInt16(o+s*2,VCOLORS[i][0],true);}
@@ -129,7 +302,8 @@ function sourceCar(v,id){if(!catalog(v).some(x=>x.id===id))throw Error("Эта �
 function replaceCar(d,v,slot,id){const src=sourceCar(v,id),c=owned(v,slot);if(!c)throw Error("Машина не найдена");
   putCar(d,v,src,c.o,c.cus<75?c.cus:freeCustom(d));
   v.setUint32(c.o+12,(0xF0000|(c.filter&0xFFFF))>>>0,true);}
-function addCar(d,v,id){const src=sourceCar(v,id);
+function addCar(d,v,id){addCareer(d,v,sourceCar(v,id))}
+function addCareer(d,v,src){
   let slot=0;while(slot<25&&d[REC+slot*56]!==0xFF)slot++;if(slot===25)throw Error("Гараж карьеры заполнен (25 записей)");
   let j=0;while(j<200&&v.getUint32(DB+j*20,true)!==0xFFFFFFFF)j++;if(j===200)throw Error("Нет свободных записей машин");
   const cus=freeCustom(d),o=DB+j*20,r=REC+slot*56;
@@ -154,29 +328,203 @@ function read(d){
   check(d); const v=view(d), cars=[];
   for(let i=0;i<25;i++){const o=REC+i*56, h=d[o]; if(h===0xFF) continue;
     const c=owned(v,i); if(!c) continue; const name=MODELS[c.key]?MODELS[c.key][0]:"Модель 0x"+c.key;
-    cars.push({slot:i,name,bounty:v.getUint32(o+16,true),heat:v.getFloat32(o+12,true),escapes:v.getUint16(o+20,true),busts:v.getUint16(o+22,true),strikes:v.getInt8(o+3),tune:readTune(d,v,i),look:readLook(d,v,i),current:c.handle===v.getUint32(CURCAR,true)});
+    cars.push({slot:i,name,bounty:v.getUint32(o+16,true),heat:v.getFloat32(o+12,true),escapes:v.getUint16(o+20,true),busts:v.getUint16(o+22,true),strikes:v.getInt8(o+3),tune:readTune(d,v,i),sliders:readSliders(d,v,i),look:readLook(d,v,i),hidden:readHide(d,v,i),raw:readRaw(d,v,i),current:c.handle===v.getUint32(CURCAR,true)});
   }
   let nm=""; for(let i=NAME;i<NAME+32&&d[i];i++) nm+=String.fromCharCode(d[i]);
-  return {name:nm,cash:v.getUint32(CASH,true),blacklist:d[BIN],sold:v.getUint32(SOLD,true),cars,tokens:tokens(v),free:freeSlots(v),catalog:catalog(v)};
+  return {unlockall:!!d[UNLOCKALL],qrtracks:allTracks(v,4),careertracks:allTracks(v,8),onlinetracks:allTracks(v,16),bkjunk:!!(v.getUint32(FLAGS,true)&BKBIT),beaten:!!(v.getUint32(FLAGS,true)&BEATENBIT),bonus:(v.getUint32(FLAGS,true)&BONUSBITS)===BONUSBITS,name:nm,cash:v.getUint32(CASH,true),blacklist:d[BIN],sold:v.getUint32(SOLD,true),cars,tokens:tokens(v),free:freeSlots(v),catalog:catalog(v),qr:readQR(v),stats:readStats(v)};
 }
+// ---- Сборки: копирование между машинами и пресеты в файлах ----
+const BUILDFORMAT="nfsmw-vita-build", BUILDPARTS=["styling","tuning","finish"];
+const STYLINGKEYS=["body","spoiler","wheels","hood","roof"];
+const FINISHKEYS=()=>Object.keys(LOOKSLOT).filter(k=>!STYLINGKEYS.includes(k));
+// body/hood are stored as variant numbers and stock parts as "stock", so a build fits any model
+function getBuild(d,slot){const v=view(d),c=owned(v,slot);if(!c)throw Error("Машина не найдена");
+  const m=MODELS[c.key],look=readLook(d,v,slot),tune=readTune(d,v,slot),b={format:BUILDFORMAT,version:1,car:m?m[0]:""};
+  if(look){const opts=lookOptions(m),type=carType(m),known=k=>opts[k]&&opts[k].some(g=>g[1].some(x=>x[0]===look[k]));
+    b.finish={};for(const k of FINISHKEYS())if(known(k))b.finish[k]=look[k];
+    b.styling={};if(known("roof"))b.styling.roof=look.roof;
+    if(look.wheels===look.stock)b.styling.wheels="stock";else if(known("wheels"))b.styling.wheels=look.wheels;
+    if(type){const [body,hood,spoiler]=CARPARTS[type];
+      if(known("body"))b.styling.body=look.body-body;if(hood>=0&&known("hood"))b.styling.hood=look.hood-hood;
+      if(look.spoiler===spoiler)b.styling.spoiler="stock";else if(known("spoiler"))b.styling.spoiler=look.spoiler;}}
+  if(tune&&tune.caps.some(x=>x))b.tuning={levels:tune.caps.map((cap,i)=>cap?tune.levels[i]:null),junk:tune.caps.map((cap,i)=>!!(cap&&tune.junk&(1<<i)))};
+  return b;}
+function checkBuild(b){const obj=x=>x===undefined||(x!==null&&typeof x==="object"&&!Array.isArray(x));
+  if(!b||b.format!==BUILDFORMAT)throw Error("Это не файл сборки");if(b.version!==1)throw Error("Неподдерживаемая версия сборки");
+  const t=b.tuning;if(!obj(b.styling)||!obj(b.finish)||!obj(t)||(t&&!(Array.isArray(t.levels)&&t.levels.length===7&&Array.isArray(t.junk)&&t.levels.every(x=>x===null||(Number.isInteger(x)&&x>=0)))))throw Error("Файл сборки повреждён");}
+// Applies what the target car supports; everything else is listed in "skipped"
+function applyBuild(d,v,slot,b,parts){checkBuild(b);const c=owned(v,slot);if(!c)throw Error("Машина не найдена");
+  const m=MODELS[c.key],look=readLook(d,v,slot),tune=readTune(d,v,slot),skipped=[],change={};let applied=0;
+  const type=look&&carType(m),opts=look&&lookOptions(m);
+  for(const [part,keys] of [["styling",STYLINGKEYS],["finish",FINISHKEYS()]]){if(!parts[part]||!b[part])continue;
+    for(const k of keys){if(!Object.prototype.hasOwnProperty.call(b[part],k))continue;let x=b[part][k];
+      if(k==="wheels"&&x==="stock")x=look?look.stock:null;
+      else if(type&&(k==="body"||k==="hood")){const [body,hood]=CARPARTS[type],start=k==="body"?body:hood;x=Number.isInteger(x)&&x>=0&&start>=0?start+x:null;}
+      else if(type&&k==="spoiler"&&x==="stock")x=CARPARTS[type][2];
+      if(opts&&opts[k]&&opts[k].some(g=>g[1].some(o=>o[0]===x)))change[k]=x;else skipped.push(k);}}
+  if(Object.keys(change).length){writeLook(d,v,slot,change);applied+=Object.keys(change).length;}
+  if(parts.tuning&&b.tuning){const levels={},junk={};
+    b.tuning.levels.forEach((x,i)=>{if(x===null)return;const cap=tune?tune.caps[i]:0;if(!cap){if(x)skipped.push("level"+i);return}
+      levels[i]=Math.min(x,cap);junk[i]=!!b.tuning.junk[i]&&levels[i]>0;applied++;});
+    if(Object.keys(levels).length)writeTune(d,v,slot,{levels,junk});}
+  if(!applied)throw Error("Для этой машины в сборке нечего переносить");return skipped;}
+// ---- Прогресс Blacklist ----
+const BLREQ={"15":[3,3,20000],"14":[4,3,50000],"13":[4,3,100000],"12":[4,3,180000],"11":[5,3,300000],"10":[5,4,500000],"9":[5,4,790000],"8":[5,4,1180000],"7":[7,4,1680000],"6":[7,4,2300000],"5":[7,4,3050000],"4":[7,5,4050000],"3":[8,5,5550000],"2":[8,5,7550000],"1":[9,5,10000000]}; // гонки, пари, рейтинг
+const RACES={"4185810683":[1,0,1,"Hastings",0,0],"3998354663":[1,1,7,"Terrace & Riverside",1,0],"1808964302":[1,0,5,"Ironhorse & Bristol",8,0],"1663148830":[1,0,5,"Union Row & Seaside",7,1],"3076496424":[1,0,2,"Bay Bridge & Seaside",9,0],"1022797460":[1,0,2,"Hwy 2001",1,0],"2726554734":[1,1,2,"Clubhouse & Lennox",4,0],"796531022":[1,0,2,"Industrial & Bristol",3,0],"1401973719":[1,0,2,"Diamond Park",2,1],"3008547125":[1,1,2,"Forest Green",2,0],"2311457239":[1,1,1,"Clubhouse",3,0],"2805062939":[1,1,8,"Final Pursuit",5,1],"3695692293":[1,0,3,"Smuggler's Wharf",4,0],"902289506":[1,0,4,"Route 55 & Chase",5,1],"2962869211":[1,0,4,"Petersburg & Camdem",6,0],"1218826163":[1,0,4,"Marina & Lennox",10,0],"2360925333":[2,0,1,"Campus Interchange",0,0],"1800064345":[2,0,5,"Lennox & Camden",5,1],"3904205742":[2,1,1,"Oil Refinery",0,0],"1849933174":[2,1,2,"Ironhorse & Coast",1,0],"117404804":[2,1,2,"Seaside Interchange",2,0],"1363614985":[2,0,1,"Country Club",1,0],"897072468":[2,0,4,"Beacon & Petersburg",2,0],"1475955063":[2,0,4,"Petersburg & Bond",3,0],"2666247295":[2,0,4,"Bond & Beacon Bridge",4,1],"1603802292":[2,0,2,"Camden & Dunwich",6,1],"1188763102":[2,0,3,"Petersburg Crossing",7,0],"264543541":[2,0,3,"Valley & Hwy 201",8,0],"3922678313":[2,0,1,"East Park",9,0],"2949606912":[2,0,5,"Industrial & Green",10,0],"2382580027":[2,0,7,"Camden & Seaside",11,0],"200391682":[3,0,1,"Omega & Industries",2,0],"686460109":[3,1,2,"Seaside & Lennox",1,0],"2548901593":[3,0,5,"Masterson & Route 55",7,0],"752011458":[3,0,2,"Seagate & Camden",0,0],"1808625158":[3,0,5,"Heritage & Warrent",6,1],"1384943503":[3,1,1,"Bay Bridge",0,0],"3854323890":[3,1,1,"Camden Tunnel",2,0],"2048913684":[3,0,3,"Riverside",1,0],"1867638090":[3,0,4,"Petersburg Projects",3,1],"1041530891":[3,0,2,"Bond & Forest Green",4,0],"3416930111":[3,0,3,"College Switchback",5,0],"1461179857":[3,0,4,"Petersburg & Project",8,0],"2714059122":[3,0,4,"Wharf & North Bay",9,0],"3056703003":[3,0,2,"Hwy 99 & Projects",10,0],"2092196074":[3,0,7,"Boardwalk & Bayshore",11,0],"1147268841":[4,1,5,"Dunwich & Hills",0,0],"2385426259":[4,0,5,"Terminal & Financial",3,1],"3906962265":[4,0,1,"Waterfront",1,0],"2619529239":[4,0,5,"Hwy 99",4,0],"319307088":[4,1,7,"Rosewood & Heritage",1,0],"3692960235":[4,1,5,"Petersburg & Hwy 201",2,0],"2944973500":[4,0,4,"North Bay & Beacon",0,1],"2553587024":[4,0,3,"Chancellor Way",2,0],"3190657997":[4,0,5,"Green & Fairmont",5,0],"2327914829":[4,0,2,"Valley & State",6,1],"2462254613":[4,0,3,"Industrial Front",7,0],"3752302503":[4,0,1,"Gray Point",8,0],"3138702232":[4,0,4,"Beacon & Riverfront",9,0],"3163103377":[4,0,4,"Industrial & Omega",10,0],"833471116":[5,0,2,"Camden & Fisher",7,1],"262031030":[5,0,5,"Fairmont & Clubhouse",4,0],"3544298872":[5,0,1,"Ironhorse",1,1],"2435645794":[5,1,2,"Beach & Chancellor",0,0],"1504045419":[5,0,5,"Bond & Riverside",6,1],"795225922":[5,0,2,"Lyons & State",2,0],"4117522506":[5,0,5,"Country Club",3,0],"2548863626":[5,1,5,"State & Petersburg",1,0],"1967523056":[5,1,2,"State & Warrent",2,0],"1901102335":[5,0,3,"Dunwich Village",0,0],"4031235425":[5,0,4,"Stadium & Beacon",5,1],"2241275352":[5,0,4,"Bay Bridge & Forest",8,0],"4179059362":[5,0,4,"Skyview & Coast",9,0],"520538761":[6,1,1,"Little Italy",0,0],"3053698606":[6,0,2,"Bond & Country Club",7,0],"3342341163":[6,1,5,"North Bay & College",1,0],"501066700":[6,0,2,"Hwy 201 & Lyons",3,0],"2505997103":[6,0,5,"Boardwalk",2,1],"724146352":[6,0,7,"Riverside & Terrace",9,0],"2923520723":[6,0,2,"West Park & Lyons",0,0],"3199211612":[6,0,5,"Hwy 99 & Campus",8,0],"3468940690":[6,0,4,"Interchange & Tunnel",1,1],"1268309119":[6,0,4,"Penitentiary",4,0],"3043289018":[6,0,3,"Coastal",5,0],"3659104249":[6,0,3,"Rosewood Hillcrest",6,0],"858493290":[6,0,4,"Hwy 201 & Forest",10,0],"1765149494":[7,0,1,"Century Square",5,0],"2460754588":[7,0,1,"Heritage & Omega",7,0],"2765965341":[7,0,2,"Interchange & Bond",0,1],"914111823":[7,1,2,"Stadium & Chase",1,0],"320731093":[7,0,5,"Fisher & Interchange",2,0],"2906744509":[7,0,4,"Beach & Skyview",8,1],"2668061134":[7,0,7,"Ocean & Harbor",9,0],"329860812":[7,1,2,"Diamond Valley",0,0],"958963048":[7,0,4,"Route 55 & Projects",1,0],"2136875373":[7,0,4,"Hwy 201 & Hwy 99",3,0],"391271395":[7,0,3,"Century",4,0],"1849921794":[7,0,2,"Union Row & Ocean",6,0],"2466598061":[8,0,2,"Heritage & Diamond",4,1],"633507265":[8,1,2,"Camden & Ironwood",0,0],"3802533662":[8,0,5,"Dunwich & Bayshore",2,0],"1102711791":[8,0,5,"Rose & Rockridge",3,1],"1856031848":[8,0,3,"Cascade",0,0],"2085962537":[8,1,7,"Union & Rockridge",1,0],"4204237454":[8,0,3,"Hwy 201",1,0],"1837594280":[8,0,4,"Union & Hwy 99",5,0],"1530913152":[8,0,4,"Waterfront & Hwy 99",6,0],"3865708309":[9,1,2,"Camden & Route 55",1,0],"4024344023":[9,0,5,"Hollis & Chancellor",4,1],"3424726319":[9,0,5,"Seagate & Horn",3,0],"1816401429":[9,0,1,"Dunwich Bay",0,0],"1102678816":[9,1,5,"North Bay Cannery",0,0],"1976341874":[9,0,7,"Seaside & Camden",1,0],"2527636828":[9,0,4,"Skyview & Waterfront",2,1],"2948407852":[9,0,4,"Bristol & Route 55",5,0],"579097204":[9,0,1,"Boundary",6,0],"1237866925":[9,0,3,"Fisher Road",7,0],"1661395773":[10,1,2,"North Bay & Harbor",0,0],"2398706037":[10,0,3,"Ocean Hills",0,0],"694611960":[10,0,2,"Stadium & Hwy 1",5,1],"2332988042":[10,0,1,"Hospital Switchback",6,0],"3751984390":[10,1,7,"Harbor & Ocean",1,0],"861190092":[10,0,3,"Bayshore",1,0],"2005441094":[10,0,4,"Hwy 99 & Union",2,0],"2567854333":[10,0,4,"Waterfront & Bristol",3,1],"900857232":[10,0,2,"Boundary & Marina",4,0],"4011594251":[10,0,5,"North Bay & Seaside",7,0],"2079934374":[11,0,7,"Heritage & Rosewood",7,0],"3528136163":[11,0,2,"Bristol & Bayshore",5,0],"1820931567":[11,0,5,"Rosewood & Hwy 99",6,0],"1547063971":[11,0,1,"Hillcrest Boundary",1,0],"1589677834":[11,0,5,"Seaside & Fisher",2,1],"3272008057":[11,0,2,"Beacon & Station",0,0],"4271739768":[11,1,1,"Circle Rose",0,0],"3645261076":[11,1,1,"Switchback",1,0],"2568518880":[11,0,4,"Chase & Waterfront",3,0],"2062232960":[11,0,4,"Route 55 & North Bay",4,0],"1325771421":[12,0,5,"Hwy 4 & Clubhouse",3,0],"1570627134":[12,0,2,"Campus & Chancellor",99,0],"823403826":[12,0,4,"Hwy 99 & Route 55",1,1],"2640230544":[12,0,7,"Bayshore & Boardwalk",4,0],"1569514928":[12,1,2,"Chase & Bristol",0,0],"1551881206":[12,1,1,"Diamond",1,0],"903269133":[12,0,1,"Omega",0,0],"2124953507":[12,0,4,"North Bay & Chase",2,0],"473762327":[12,0,2,"Rockridge & Union",99,1],"1324407043":[13,0,5,"Forest & Ironwood",6,0],"961904513":[13,0,2,"Rosewood & Lyons",0,1],"1255555935":[13,1,2,"Union & Hollis",0,0],"3761454778":[13,0,5,"Diamond & State",5,0],"1007374556":[13,1,2,"Heritage & Campus",1,0],"2733206158":[13,0,3,"City Center",1,0],"2319104726":[13,0,3,"Rosewood Drive",2,0],"1534908198":[13,0,4,"Hwy 99 & Highlands",3,0],"824364732":[13,0,4,"Hwy 4 & Forest Green",4,0],"3592082586":[14,0,2,"Clubhouse & Hollis",2,1],"3046637866":[14,0,2,"Hwy 99 & State",1,0],"672763724":[14,0,1,"Heritage Heights",5,0],"2440235483":[14,0,1,"Petersburg",0,0],"186865887":[14,0,4,"Skyview & Campus",4,0],"2646997310":[14,1,2,"Stadium & Hwy 99",0,0],"736772744":[14,1,2,"Rosewood & State",99,0],"548475376":[14,0,3,"Rosewood College",3,0],"3168482500":[15,0,1,"Ironwood Estates",0,0],"2433312943":[15,1,1,"Campus Way",0,0],"4255269046":[15,0,3,"Hickley Field",2,0],"1047331904":[15,0,2,"Diamond & Union",1,1],"1635833520":[15,1,1,"Highlands",99,0]}; // хэш: [соперник, гонка босса, тип, трасса, номер в игре, с копами]
+const REWARDS={"2":[17,18,21,13,14,4],"3":[20,17,18,11,12,6],"4":[19,18,21,14,8,2],"5":[20,17,18,14,9,4],"6":[19,17,18,14,11,5],"7":[17,18,21,14,10,6],"8":[20,17,18,8,10,7],"9":[20,18,21,13,9,4],"10":[20,17,18,12,9,5],"11":[19,17,18,10,11,6],"12":[20,18,21,14,8,4],"13":[19,19,18,13,8,7],"14":[20,19,18,14,9,5],"15":[19,17,18,14,11,1]}; // карточки наград: 1–14 = типы жетонов
+const RACETABLE=0x42AD, RACECOUNT=248;
+const BOSSNAMES={1:"Razor",...RIVALS};
+// Milestone and speed trap tables float inside the gameplay block, so they are located by the first timer name
+function gameTables(d,v){if(String.fromCharCode(...d.subarray(0x30,0x34))!=="emaG"&&String.fromCharCode(...d.subarray(0x30,0x34))!=="Game")return null;
+  const timers=v.getUint32(0x3C,true),types=v.getUint32(0x40,true),miles=v.getUint32(0x44,true),traps=v.getUint32(0x48,true);
+  if(!(timers>0&&timers<=64&&types>0&&types<=128&&miles>0&&miles<=256&&traps<=128))return null;
+  const name="cellusage\0";let at=-1;for(let i=0x4C;i<0x4020-name.length&&at<0;i++)if([...name].every((c,j)=>d[i+j]===c.charCodeAt(0)))at=i;
+  if(at<0)return null;const mile=at-12+timers*32+types*16,trap=mile+miles*20;return trap+traps*20<=0x4020?{mile,miles,trap,traps}:null;}
+function totalBounty(d,v){let n=v.getUint32(SOLD,true);for(let s=0;s<25;s++)if(d[REC+s*56]!==0xFF)n+=v.getUint32(REC+s*56+16,true);return n}
+function careerState(d,rival){const v=view(d),bin=rival===undefined?d[BIN]:rival,t=gameTables(d,v);if(!t||!BLREQ[bin])return null;
+  const endgame=!!((v.getUint32(FLAGS,true)>>>14)&1); // BEATEN_CAREER flag (bit 14)
+  const [needRaces,needMiles,needBounty]=BLREQ[bin],races=[],boss=[],miles=[],traps=[];
+  for(let i=0;i<RACECOUNT;i++){const o=RACETABLE+i*16,r=RACES[v.getUint32(o,true)];if(!r||r[0]!==bin)continue;const f=v.getUint32(o+4,true);
+    (r[1]?boss:races).push({i,o,type:r[2],track:r[3],order:r[4],cops:!!r[5],done:!!(f&2),open:!!(f&8)});}
+  for(let i=0;i<t.miles;i++){const o=t.mile+i*20;if(v.getUint16(o+10,true)!==bin)continue;const s=d[o+8];
+    miles.push({i,o,type:v.getUint32(o,true),need:v.getFloat32(o+12,true),done:s===4,open:s===2||s===3});}
+  for(let i=0;i<t.traps;i++){const o=t.trap+i*20;if(v.getUint16(o+6,true)!==bin)continue;const f=v.getUint16(o+4,true);
+    traps.push({i,o,need:v.getFloat32(o+16,true),done:!!(f&4),open:!!(f&1)&&!(f&4)});}
+  races.sort((a,b)=>a.order-b.order);boss.sort((a,b)=>a.order-b.order);
+  const count=a=>a.filter(x=>x.done).length;
+  return {bin,endgame,rival:BOSSNAMES[bin],races,boss,miles,traps,bounty:totalBounty(d,v),needRaces,needMiles,needBounty,doneRaces:count(races),doneMiles:count(miles)+count(traps)};}
+// Moving forward repeats what the game does after a boss win. Moving back re-arms beaten bosses and
+// hides unfinished events of later rivals; everything already completed is kept.
+function setRival(d,v,bin){if(!BLREQ[bin])throw Error("Неизвестный соперник");const old=d[BIN],t=gameTables(d,v);if(bin===old)return;
+  for(let i=0;i<RACECOUNT;i++){const o=RACETABLE+i*16,r=RACES[v.getUint32(o,true)];if(!r)continue;const [b,boss]=r;let f=v.getUint32(o+4,true);
+    if(boss){if(b>bin&&b<=old)f|=0x0E;else if(b<=bin){f&=~0x0E;v.setUint32(o+8,0,true);v.setUint32(o+12,0,true);}}
+    else if(b>=bin&&(b<=old||b===bin))f|=0x0C;else if(b<bin&&!(f&2))f&=~0x08;
+    v.setUint32(o+4,f>>>0,true);}
+  const opens=b=>b>=bin&&(b<old||b===bin);
+  for(let i=0;i<t.miles;i++){const o=t.mile+i*20,b=v.getUint16(o+10,true);if(opens(b)){if(d[o+8]===1)d[o+8]=2}else if(b<bin&&(d[o+8]===2||d[o+8]===3))d[o+8]=1;}
+  for(let i=0;i<t.traps;i++){const o=t.trap+i*20,b=v.getUint16(o+6,true),f=v.getUint16(o+4,true);if(f&4)continue;
+    if(opens(b))v.setUint16(o+4,3,true);else if(b<bin)v.setUint16(o+4,0,true);}
+  d[BIN]=bin;applyShop(d,v,bin);}
+function writeCareer(d,v,edit){let s=careerState(d);if(!s)throw Error("Прогресс Blacklist в этом сейве недоступен");
+  if(s.endgame)throw Error("Карьера уже пройдена: прогресс Blacklist доступен только для просмотра");
+  const pick=(list,i)=>{const x=list.find(x=>x.i===i);if(!x||!(x.open||x.done))throw Error("Это событие ещё не открыто в карьере");return x};
+  const race=x=>{if(!x.done)v.setUint32(x.o+4,v.getUint32(x.o+4,true)|2,true)};
+  const mile=x=>{if(!x.done){d[x.o+8]=4;v.setUint32(x.o+16,v.getUint32(x.o+12,true),true)}};
+  const trap=x=>{if(!x.done){v.setUint16(x.o+4,(v.getUint16(x.o+4,true)&~2)|4,true);v.setUint32(x.o,v.getUint32(x.o+16,true),true)}};
+  for(const i of edit.races||[])race(pick(s.races,i));for(const i of edit.miles||[])mile(pick(s.miles,i));for(const i of edit.traps||[])trap(pick(s.traps,i));
+  const undo=edit.undo;
+  if(undo){s=careerState(d);
+    for(const i of undo.races||[]){const x=pick(s.races,i);v.setUint32(x.o+4,(v.getUint32(x.o+4,true)&~2)>>>0,true);v.setUint32(x.o+8,0,true);v.setUint32(x.o+12,0,true)}
+    for(const i of undo.miles||[]){const x=pick(s.miles,i);d[x.o+8]=2;v.setUint32(x.o+16,0,true)}
+    for(const i of undo.traps||[]){const x=pick(s.traps,i);v.setUint16(x.o+4,3,true);v.setUint32(x.o,0,true)}}
+  if(edit.prepare){s=careerState(d);
+    const take=(list,n,what)=>{if(list.length<n)throw Error("Игра ещё не открыла достаточно "+what);return list.slice(0,Math.max(0,n))};
+    for(const x of take(s.races.filter(x=>x.open&&!x.done),s.needRaces-s.doneRaces,"гонок"))race(x);
+    const open=[...s.miles.filter(x=>x.open&&!x.done).map(x=>()=>mile(x)),...s.traps.filter(x=>x.open&&!x.done).map(x=>()=>trap(x))];
+    for(const f of take(open,s.needMiles-s.doneMiles,"пари"))f();
+    const lack=s.needBounty-s.bounty;
+    if(lack>0){const cars=allCars(v).filter(c=>(c.filter&2)&&c.career<25&&d[REC+c.career*56]!==0xFF),c=cars.find(c=>c.handle===v.getUint32(CURCAR,true))||cars[0];
+      if(!c)throw Error("Машина не найдена");const o=REC+c.career*56+16;v.setUint32(o,v.getUint32(o,true)+lack,true);}}
+  if(edit.rival!==undefined)setRival(d,v,edit.rival);
+  s=careerState(d); // the game only re-checks the gate after an event, so open the boss races here
+  const met=s.doneRaces>=s.needRaces&&s.doneMiles>=s.needMiles&&s.bounty>=s.needBounty;
+  if(met)for(const x of s.boss)v.setUint32(x.o+4,v.getUint32(x.o+4,true)|0x0C,true);
+  else if(undo)for(const x of s.boss)if(!x.done)v.setUint32(x.o+4,(v.getUint32(x.o+4,true)&~0x0C)>>>0,true);}
+const PINKSLIP=18;
+// Marker cards 1–14, 17, 20 and 21 are inventory tokens; the pink slip is the rival's car
+function giveRewards(d,v,{rival,cards}){const offer=REWARDS[rival];if(!offer)throw Error("У этого соперника нет наград");const want={},have=tokens(v);
+  for(const c of cards){if(!offer.includes(c)||c===19)throw Error("Эта награда недоступна");
+    if(c===PINKSLIP){const car=catalog(v).find(x=>x.id[0]==="p"&&carRec(v,+x.id.slice(1)).handle===hash("BL"+rival));if(!car)throw Error("Машина не найдена");addCar(d,v,car.id);}
+    else want[c]=(want[c]===undefined?have[c]:want[c])+1;}
+  if(Object.keys(want).length)setTokens(v,want);}
+
+// ---- v26: скрытие деталей, сырые слоты, гараж быстрой гонки ----
+const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+// [id, подпись, слоты, 1 = «деталь чужой модели»]
+const HIDEGROUPS=[["driver","Водитель",[43]],["cabin","Салон и тормоза (слоты 24–28)",rg(24,28)],["lightsL","Левые фары, перед и зад (слоты 29–33)",rg(29,33)],["lightRR","Правая задняя фара (слоты 34–38)",rg(34,38)],["lightRF","Правая передняя фара (слоты 39–42)",rg(39,42)],["cockpit","Салон и водитель, второй способ (слоты 52–61)",rg(52,61)],["hood","Капот (деталь чужой модели)",[63],1],["wheels","Диски (деталь чужой модели)",[66],1]];
+const stockOf=(m,s)=>{const i=m[2].findIndex((x,i)=>i%2===0&&x===s);return i<0?undefined:m[2][i+1]};
+function foreignOf(key,s){for(const k in MODELS){const m=MODELS[k];if(k===key||m[3])continue;const x=stockOf(m,s);if(x!==undefined)return x}throw Error("Нет подходящей детали")}
+function hideCtx(d,v,slot){const c=owned(v,slot);if(!c||c.cus>=75||!MODELS[c.key]||MODELS[c.key][3])return null;return {c,m:MODELS[c.key],o:CUS+c.cus*CSIZE}}
+function ownIds(m,s){const o=lookOptions(m),l=s===63?o.hood:s===66?o.wheels:null;return l?l.flatMap(g=>g[1].map(x=>x[0])):null}
+function readHide(d,v,slot){const x=hideCtx(d,v,slot);if(!x)return null;const out={};
+  for(const [id,,slots,foreign] of HIDEGROUPS){const val=s=>v.getInt16(x.o+s*2,true);
+    if(foreign){const own=ownIds(x.m,slots[0]);if(!own)continue;const t=val(slots[0]);out[id]=t>=0&&!own.includes(t)}
+    else{if(!slots.some(s=>stockOf(x.m,s)!==undefined))continue;out[id]=slots.every(s=>val(s)===-1)}}
+  return out}
+function writeHide(d,v,slot,edit){const x=hideCtx(d,v,slot);if(!x)throw Error("Скрытие деталей для этой машины недоступно");
+  for(const id in edit){const g=HIDEGROUPS.find(h=>h[0]===id);if(!g)throw Error("Неизвестная группа деталей");const [,,slots,foreign]=g;
+    if(foreign){const s=slots[0];if(!ownIds(x.m,s))throw Error("У этой машины нет такой детали");
+      const own=s===66?stockWheel(x.m):stockOf(x.m,s);if(own===undefined)throw Error("Нет заводской детали");
+      v.setInt16(x.o+s*2,edit[id]?foreignOf(x.c.key,s):own,true)}
+    else for(const s of slots){const st=stockOf(x.m,s);v.setInt16(x.o+s*2,edit[id]?-1:(st===undefined?-1:st),true)}}}
+function readRaw(d,v,slot){const x=hideCtx(d,v,slot);if(!x)return null;return Array.from({length:139},(_,s)=>v.getInt16(x.o+s*2,true))}
+function writeRaw(d,v,slot,edit){const x=hideCtx(d,v,slot);if(!x)throw Error("Сырые слоты для этой машины недоступны");
+  for(const k in edit){const s=+k,val=edit[k];if(!Number.isInteger(s)||s<0||s>138)throw Error("Слот: от 0 до 138");if(!Number.isInteger(val)||val<-1||val>32767)throw Error("Значение: от −1 до 32767");v.setInt16(x.o+s*2,val,true)}}
+const QRMAX=20;
+const qrCars=v=>allCars(v).filter(c=>(c.filter&4)&&!(c.filter&2)&&c.cus<75);
+function copyToQR(d,v,slot){const c=owned(v,slot);if(!c)throw Error("Машина не найдена");if(c.cus>=75)throw Error("У этой машины нет блока тюнинга");putQR(d,v,c)}
+function addQR(d,v,id){putQR(d,v,sourceCar(v,id))}
+function putQR(d,v,src){
+  if(qrCars(v).length>=QRMAX)throw Error("Гараж быстрой гонки заполнен ("+QRMAX+" машин)");
+  let j=0;while(j<200&&v.getUint32(DB+j*20,true)!==0xFFFFFFFF)j++;if(j===200)throw Error("Нет свободных записей машин");
+  const cus=freeCustom(d),o=DB+j*20;v.setUint32(o,j,true);putCar(d,v,src,o,cus);v.setUint32(o+12,0xF0004,true);d[o+17]=255;d.fill(0xAA,o+18,o+20)}
+function qrToCareer(d,v,j){const c=qrCars(v).find(c=>c.j===j);if(!c)throw Error("Это не машина гаража быстрой гонки");addCareer(d,v,c)}
+function removeQR(d,v,j){const c=carRec(v,j);if(c.handle===0xFFFFFFFF||!(c.filter&4)||(c.filter&2))throw Error("Это не машина гаража быстрой гонки");
+  if(c.handle===v.getUint32(CURCAR,true))throw Error("Нельзя удалить текущую машину");
+  v.setUint32(c.o,0xFFFFFFFF,true);if(c.cus<75)d[CUS+c.cus*CSIZE+0x194]=0xFF}
+function readQR(v){return qrCars(v).map(c=>({j:c.j,name:MODELS[c.key]?MODELS[c.key][0]:"Модель 0x"+c.key}))}
+
+// ---- v27: статистика и зал славы погонь ----
+const STATS=0xE87A,PURFIELDS=[["bounty","Рейтинг"],["length","Длительность (с)"],["cops","Копов"],["damaged","Повреждено машин"],["destroyed","Уничтожено машин"],["roadblocks","Блокпостов"],["spikes","Шипов"],["cost","Ущерб государству"],["infractions","Нарушений"],["helicopters","Вертолётов"]];
+function readStats(v){const b=STATS,i32=o=>v.getInt32(b+o,true),p=[];
+  for(let i=0;i<5;i++){const o=b+0xA2C+i*56;let n="";for(let k=0;k<12;k++){const c=v.getUint8(o+k);if(!c)break;n+=String.fromCharCode(c)}
+    const r={name:n,car:hex(v.getUint32(o+12,true))};PURFIELDS.forEach(([f],k)=>{const x=v.getInt32(o+16+k*4,true);r[f]=f==="length"?x/4000:x});p.push(r)}
+  return {odometer:v.getFloat32(b+0xA00,true),starts:i32(0xA04),wins:i32(0xA08),losses:i32(0xA0C),cats:[0,1,2].map(i=>[i32(0xA10+i*8),i32(0xA14+i*8)]),drag:i32(0xA28),pursuits:p}}
+function writeStats(d,v,e){const b=STATS,i32=(o,x,l)=>{if(!Number.isInteger(x)||x<0||x>2147483647)throw Error(l+": целое от 0 до 2147483647");v.setInt32(b+o,x,true)};
+  if("odometer" in e){if(!(Number.isFinite(e.odometer)&&e.odometer>=0))throw Error("Одометр: число от 0");v.setFloat32(b+0xA00,e.odometer,true)}
+  if("starts" in e)i32(0xA04,e.starts,"Заездов");if("wins" in e)i32(0xA08,e.wins,"Побед");if("losses" in e)i32(0xA0C,e.losses,"Поражений");if("drag" in e)i32(0xA28,e.drag,"Дрэг");
+  for(const k in e.cats||{}){const i=+k;if(!(i>=0&&i<3))throw Error("Категория");const [st,w]=e.cats[k];if(st!==undefined)i32(0xA10+i*8,st,"Заездов");if(w!==undefined)i32(0xA14+i*8,w,"Побед")}
+  for(const k in e.pursuits||{}){const i=+k;if(!(i>=0&&i<5))throw Error("Погоня");const o=b+0xA2C+i*56,r=e.pursuits[k];
+    if("name" in r){if(!/^[A-Za-z0-9 _\-.]{0,11}$/.test(r.name))throw Error("Имя в зале славы: до 11 символов, латиница, цифры, - _ . и пробел");for(let j=0;j<12;j++)v.setUint8(o+j,j<r.name.length?r.name.charCodeAt(j):0)}
+    if("car" in r){if(!/^[0-9a-f]{8}$/i.test(r.car))throw Error("Ключ машины: 8 hex-цифр");v.setUint32(o+12,parseInt(r.car,16),true)}
+    PURFIELDS.forEach(([f],j)=>{if(f in r){const x=f==="length"?Math.round(r[f]*4000):r[f];if(!Number.isInteger(x)||x<0||x>2147483647)throw Error("Погоня: значение вне диапазона");v.setInt32(o+16+j*4,x,true)}})}}
 function write(src,edit){
   check(src); const d=src.slice(), v=view(d);
   const int=(x,max,l)=>{if(!Number.isInteger(x)||x<0||x>max) throw Error(l+": допустимо от 0 до "+max); return x};
-  if("cash" in edit) v.setUint32(CASH,int(edit.cash,2000000000,"Наличные"),true);
+  if("cash" in edit) v.setUint32(CASH,int(edit.cash,2147483647,"Наличные"),true);
   if("name" in edit) rename(d,edit.name);
   if(edit.tokens) setTokens(v,edit.tokens);
   for(const r of edit.replace||[]) replaceCar(d,v,r.slot,r.id);
   for(const c of edit.cars||[]){const o=REC+c.slot*56;
-    if("bounty" in c) v.setUint32(o+16,int(c.bounty,2000000000,"Рейтинг"),true);
-    if("heat" in c){if(!(c.heat>=1&&c.heat<=5)) throw Error("Розыск: от 1 до 5"); v.setFloat32(o+12,c.heat,true);}
+    if("bounty" in c) v.setUint32(o+16,int(c.bounty,4294967295,"Рейтинг"),true);
+    if("heat" in c){if(!(Number.isFinite(c.heat)&&c.heat>=0)) throw Error("Розыск: число от 0"); v.setFloat32(o+12,c.heat,true);}
     if("escapes" in c) v.setUint16(o+20,int(c.escapes,65535,"Побеги"),true);
     if("busts" in c) v.setUint16(o+22,int(c.busts,65535,"Аресты"),true);
     if("strikes" in c) v.setInt8(o+3,int(c.strikes,127,"Страйки"));
     if(c.tune) writeTune(d,v,c.slot,c.tune);
     if(c.look) writeLook(d,v,c.slot,c.look);
+    if(c.hide) writeHide(d,v,c.slot,c.hide);
+    if(c.raw) writeRaw(d,v,c.slot,c.raw);
+    if(c.makecurrent){const o2=owned(v,c.slot);if(!o2)throw Error("Машина не найдена");v.setUint32(CURCAR,o2.handle,true);}
+    if(c.sliders||c.active!==undefined) writeSliders(d,v,c.slot,{sets:c.sliders,active:c.active});
   }
+  for(const b of edit.builds||[]){const skipped=applyBuild(d,v,b.slot,b.build||getBuild(d,b.from),b.parts);if(edit.report)edit.report.push(...skipped);}
+  if("unlockall" in edit) d[UNLOCKALL]=edit.unlockall?1:0;
+  for(const [k,bit] of Object.entries(TRACKBITS))if(edit[k])for(let i=0;i<300;i++){const o=RACEALL+i*16;if(v.getUint32(o,true))v.setUint32(o+4,(v.getUint32(o+4,true)|bit)>>>0,true)}
+  if("beaten" in edit){const f=v.getUint32(FLAGS,true);v.setUint32(FLAGS,((edit.beaten?f|BEATENBIT:f&~BEATENBIT)>>>0),true);}
+  if("bkjunk" in edit){const f=v.getUint32(FLAGS,true);v.setUint32(FLAGS,((edit.bkjunk?f|BKBIT:f&~BKBIT)>>>0),true);}
+  if("bonus" in edit){const f=v.getUint32(FLAGS,true);v.setUint32(FLAGS,((edit.bonus?f|BONUSBITS:f&~BONUSBITS)>>>0),true);}
+  if(edit.stats) writeStats(d,v,edit.stats);
+  if(edit.shop) applyShop(d,v,d[BIN]);
+  if(edit.career)writeCareer(d,v,edit.career);
+  if(edit.rewards)giveRewards(d,v,edit.rewards);
   for(const r of edit.remove||[]) removeCar(d,v,r.slot,r.keep);
   for(const id of edit.add||[]) addCar(d,v,id);
+  for(const sl of edit.qrcopy||[]) copyToQR(d,v,sl);
+  for(const j of edit.qrremove||[]) removeQR(d,v,j);
+  for(const id of edit.qradd||[]) addQR(d,v,id);
+  for(const j of edit.qrcareer||[]) qrToCareer(d,v,j);
+  d.set(md5(d.subarray(0x30,0x4020)),0x20);
   d.set(md5(d.subarray(0x20,SIZE-16)),SIZE-16); check(d); return d;
 }
 /*END*/
@@ -224,18 +572,195 @@ const EN = {
  "BMW M3 GTR (медленная версия)":"BMW M3 GTR (Slow Version)", "BMW M3 GTR (тестовая скоростная)":"BMW M3 GTR (High-Speed Test Version)", "Mazda RX-8 (тестовая скоростная)":"Mazda RX-8 (High-Speed Test Version)",
  "Скорая":"Ambulance", "Цементовоз":"Cement Mixer", "Коп (ghost)":"Cop (Ghost)", "Полицейский Corvette (ghost)":"Police Corvette (Ghost)", "Полицейский Corvette (напарник)":"Police Corvette (Partner)", "Полицейский Corvette (под прикрытием)":"Undercover Police Corvette", "Полицейский седан":"Police Sedan", "Полицейский седан (NIS LD)":"Police Sedan (NIS LD)", "Полицейский седан (NIS)":"Police Sedan (NIS)", "Полицейский GTO":"Police GTO", "Полицейский GTO (ghost)":"Police GTO (Ghost)", "Полицейский SUV":"Police SUV", "Полицейский SUV (лёгкий)":"Police SUV (Light)", "Полицейский SUV (патрульный)":"Police SUV (Patrol)", "Курьерский фургон":"Delivery Van", "Corvette Кросса":"Cross's Corvette", "Самосвал":"Dump Truck", "Пожарная машина":"Fire Truck", "Мусоровоз":"Garbage Truck", "Минивэн":"Minivan", "Фургон новостей":"News Van", "Пикап":"Pickup Truck", "Развозчик пиццы":"Pizza Delivery Car", "Полицейский вертолёт":"Police Helicopter", "Седан A":"Sedan A", "Седан B":"Sedan B", "Седан C":"Sedan C", "Фура":"Semi Truck", "Фура с цементом":"Cement Trailer Truck", "Фура с контейнером":"Container Truck", "Фура с ящиками":"Crate Truck", "Фура (катсцена)":"Semi Truck (Cutscene)", "Лесовоз":"Logging Truck", "Фура A":"Semi Truck A", "Фура B":"Semi Truck B", "Универсал":"Station Wagon", "Такси":"Taxi", "Автодом":"RV", "Купе":"Coupe", "Хэтчбек":"Hatchback", "Внедорожник":"SUV", "Фургон":"Van", "Прицеп с цементом":"Cement Trailer", "Прицеп-контейнер":"Container Trailer", "Прицеп с ящиками":"Crate Trailer", "Прицеп с брёвнами":"Logging Trailer", "Прицеп A":"Trailer A", "Прицеп B":"Trailer B", "Полицейский Corvette":"Police Corvette", "Mustang GT (демо)":"Mustang GT (Demo)",
  "машина босса #":"Boss Car #", "вариант E3":"E3 Variant", "бонусная":"Bonus", " (сток)":" (Stock)", " (катсцена)":" (Cutscene)", "Black Edition":"Black Edition", "Castrol":"Castrol",
- "Жетоны":"Tokens","Стиль приборов":"Gauge style","Гараж":"Garage","Отделка":"Finishes","Декали":"Decals","Левая дверь":"Left door","Правая дверь":"Right door","Слот 1":"Slot 1","Слот 2":"Slot 2","Слот 3":"Slot 3","Слот 4":"Slot 4","Слот 5":"Slot 5","Слот 6":"Slot 6"
+ "Жетоны":"Tokens","Стиль приборов":"Gauge style","Гараж":"Garage","Отделка":"Finishes","Декали":"Decals","Левая дверь":"Left door","Правая дверь":"Right door","Слот 1":"Slot 1","Слот 2":"Slot 2","Слот 3":"Slot 3","Слот 4":"Slot 4","Слот 5":"Slot 5","Слот 6":"Slot 6",
+ "Сборки":"Builds","Отметьте, что переносить:":"Choose what to transfer:","Отметьте хотя бы один раздел":"Select at least one section","Скопировать с другой машины":"Copy from another vehicle","Применить":"Apply","Сборка скопирована.":"Build copied.","Пресеты":"Presets","Сохранить сборку в файл":"Save build to file","Загрузить сборку из файла":"Load build from file","Сборка сохранена в файл ":"Build saved to file ","Сборка загружена.":"Build loaded.","Это не файл сборки":"This is not a build file","Неподдерживаемая версия сборки":"Unsupported build version","Файл сборки повреждён":"The build file is damaged","Для этой машины в сборке нечего переносить":"This build has nothing that can be applied to this vehicle","Пропущено неподходящих настроек: ":"Incompatible settings skipped: ",
+ "Пари":"Milestones","Гонки":"Races","Радары":"Speed Traps","Радар":"Speed trap","Гонка":"Race","Рейтинг":"Bounty","км/ч":"km/h"," (ещё закрыто)":" (not unlocked yet)","Круг":"Circuit","Спринт":"Sprint","Выбывание":"Lap Knockout","Секундомер":"Tollbooth","Истребитель":"Speedtrap","Дрэг":"Drag","Испытание":"Challenge","Рейтинг за погоню":"Bounty in pursuit","Ущерб за погоню":"Cost to state in pursuit","Общий ущерб":"Total cost to state","Оторваться от погони быстрее, сек":"Evade a pursuit within, sec","Прорвать заграждения":"Roadblocks dodged","Преодолеть шипы":"Spike strips dodged","Штрафы за ущерб имуществу":"Property damage tickets","Продержаться в погоне, сек":"Pursuit length, sec","Уничтожить копов":"Cops destroyed","Уничтожить копов за погоню":"Cops destroyed in pursuit","Копов в погоне":"Cops in pursuit","Всего копов в погоне":"Total cops in pursuits","Нарушений всего":"Total infractions","Повредить копов":"Cops damaged","Подготовить к боссу":"Prepare for Boss","Требования выполнены, бой с боссом открыт.":"Requirements met. The boss races are unlocked.","Номер соперника не меняется: босса нужно победить в игре. Если рейтинга не хватает, он добавится текущей машине.":"The rival number does not change: you still have to beat the boss in-game. Any missing bounty is added to your current vehicle.","Прогресс Blacklist в этом сейве недоступен":"Blacklist progress is not available in this save","Это событие ещё не открыто в карьере":"This event is not unlocked in the career yet","Игра ещё не открыла достаточно гонок":"The game has not unlocked enough races yet","Игра ещё не открыла достаточно пари":"The game has not unlocked enough milestones yet",
+ "Выбрать соперника":"Choose rival","Перейти к сопернику":"Switch Rival","Этот соперник уже выбран":"This rival is already selected","Соперник изменён.":"Rival changed.","Неизвестный соперник":"Unknown rival","Вперёд: боссы пропущенных соперников считаются побеждёнными, награды не выдаются. Назад: можно повторить бой с боссом, пройденные гонки и пари сохраняются.":"Forward: skipped bosses count as beaten and no rewards are given. Back: you can fight a boss again; completed races and milestones are kept.","Если рейтинга не хватает, он добавится текущей машине.":"Any missing bounty is added to your current vehicle.",
+ "Гонки босса":"Boss Races","пройдена":"completed","доступна":"available","закрыта":"locked","Все соперники":"All Rivals","побеждён":"beaten","текущий":"current","впереди":"upcoming","Снимите галочку, чтобы пройти событие заново. 🚓 — гонка с полицией.":"Untick an event to play it again. 🚓 marks races with cops.","Награды соперников":"Rival Rewards","Соперник":"Rival","Машина соперника":"Rival's car (pink slip)","Получить выбранное":"Claim Selected","Карточки, которые игра предлагает после победы (в игре можно взять две). Денежная награда не выдаётся: измените наличные вверху.":"The cards the game offers after a boss win (in-game you can take two). The cash card is not included: edit your cash at the top.","Выберите хотя бы одну награду":"Select at least one reward","Награды получены.":"Rewards added.","У этого соперника нет наград":"This rival has no rewards","Эта награда недоступна":"This reward is not available",
+ "Карьера уже пройдена: прогресс Blacklist доступен только для просмотра":"Career completed: Blacklist progress is view-only","Карьера пройдена. Гонки можно перепроходить в самой игре; менять прогресс после финала редактор пока не умеет.":"Career completed. You can replay races in the game itself; the editor cannot change progress after the finale yet.",
+"Регулировка":"Tuning sliders",
+"Активный набор":"Active set",
+"Набор ":"Set ",
+"Что делает эта регулировка":"What this slider does",
+"Шкала как в игре: от −5 до +5 (центр 0). Можно вводить и больше, но за пределами ±5 игра не рассчитывалась и поведение машины может сломаться. Подробности — по кнопке ⓘ.":"Same scale as in the game: −5 to +5 (centre 0). You can enter more, but the game was not designed for values beyond ±5 and the car may become uncontrollable. Tap ⓘ for details.",
+"Регулировка: число":"Tuning slider: must be a number",
+"Регулировка этой машины недоступна":"Tuning sliders are unavailable for this car",
+"Неизвестный набор регулировки":"Unknown tuning set",
+"Рулевое управление":"Steering",
+"Управляемость":"Handling",
+"Клиренс":"Ride height",
+"Аэродинамика":"Aerodynamics",
+"Закись азота":"Nitrous",
+"Турбонаддув":"Forced induction",
+"Угол поворота колёс ×(1 + 0,04 × значение). При +5 — на 20% больше, при −5 — на 20% меньше. Дальше: около −25 руль перестаёт поворачивать, ниже — поворачивает в обратную сторону. Большие плюсы дают резкие развороты на скорости.":"Maximum steering angle ×(1 + 0.04 × value). At +5 it is 20% larger, at −5 20% smaller. Around −25 the wheels stop turning and below that they turn the opposite way. Large positive values make sharp spins at speed.",
+"Боковое сцепление ×(1 + 0,04 × значение), продольное (разгон и торможение) ×(1 − 0,04 × значение). Плюс — машина цепче в поворотах, но хуже разгоняется и тормозит; минус — наоборот, склонность к заносу. Около ±25 одно из сцеплений обнуляется: машина не едет или не поворачивает.":"Lateral grip ×(1 + 0.04 × value), longitudinal grip (accelerating and braking) ×(1 − 0.04 × value). Positive: grippier in corners but worse at accelerating and braking; negative: the opposite, more prone to oversteer. Around ±25 one of the grips drops to zero: the car cannot move or cannot turn.",
+"Баланс: передние тормоза ×(1 + 0,1 × значение), задние ×(1 − 0,1 × значение). Около ±10 одна ось перестаёт тормозить, за этим пределом начинает разгонять машину при торможении. Минус — задние тормозят сильнее, машина легче уходит в занос.":"Balance: front brakes ×(1 + 0.1 × value), rear brakes ×(1 − 0.1 × value). Around ±10 one axle stops braking and beyond that it pushes the car forward while braking. Negative: stronger rear brakes, so the car slides more easily.",
+"Прибавка к высоте подвески в дюймах: значение ÷ 5. +5 — на дюйм выше, −5 — на дюйм ниже. Большие плюсы поднимают машину как бигфут. Сильный минус опускает кузов ниже уровня дороги: машина скребёт или застревает (предел зависит от машины).":"Added to suspension ride height in inches: value ÷ 5. +5 is one inch higher, −5 one inch lower. Large positive values lift the car like a monster truck. A strongly negative value sinks the body below the road: the car scrapes or gets stuck (the limit depends on the car).",
+"Лобовое сопротивление и прижимная сила ×(1 + 0,05 × значение). Плюс — больше прижим, но ниже максимальная скорость; минус — быстрее по прямой, но легче срывается в занос. Около −20 оба эффекта обнуляются, ниже — прижимная сила тянет вверх.":"Drag and downforce ×(1 + 0.05 × value). Positive: more downforce but a lower top speed; negative: faster on straights but easier to spin. Around −20 both effects reach zero and below that downforce pulls upward.",
+"Мощность нитро +5% на каждую единицу, длительность −5% на единицу. Около +20 запас нитро обнуляется — нитро ломается, ниже −20 мощность отрицательная (машину тормозит).":"Nitrous power +5% per unit, duration −5% per unit. Around +20 the nitrous capacity reaches zero and it stops working; below −20 the power becomes negative and slows the car down.",
+"Смещает порог включения турбо и перераспределяет наддув: плюс — слабее на низких оборотах и сильнее на высоких, минус — наоборот. За ±20 наддув на одном из диапазонов становится отрицательным и душит мотор.":"Shifts the turbo kick-in point and redistributes boost: positive means weaker low-rev boost and stronger high-rev boost, negative the opposite. Beyond ±20 boost in one range goes negative and chokes the engine.",
+"Открыть в игре":"Unlock in game",
+" Все детали и Junkman в магазине тюнинга":" All parts and Junkman parts in the tuning shop",
+" Бонусные машины в салоне":" Bonus cars in the dealership",
+"Первая галочка открывает все детали и добавляет Junkman-детали в магазин. Автомобили в салоне зависят только от номера в Blacklist. Галочки трасс только добавляют доступ: снятие галочки ничего не закрывает, для отката используйте «Отменить».":"The first option unlocks all parts and adds Junkman parts to the shop. Dealership cars depend only on the Blacklist number.",
+"Открыть товары магазина для текущего соперника":"Unlock shop items for the current rival",
+"Товары магазина открыты.":"Shop items unlocked.",
+"Служебные":"Service",
+"Прозрачные (тонировка стёкол)":"Transparent (window tint)",
+"Цвета приборов":"Gauge colours",
+"Экспериментальные: Служебные":"Experimental: Service",
+"Экспериментальные: Прозрачные (тонировка стёкол)":"Experimental: Transparent (window tint)",
+"Экспериментальные: Цвета приборов":"Experimental: Gauge colours",
+"Краска кузова на стёклах (экспериментально)":"Body paint on glass (experimental)",
+"Тормоза":"Brakes",
+"Значения за пределами ±5 игра в своём меню обрезает до ±5, как только вы тронете этот ползунок. Меняйте их только в редакторе.":"The game's own menu clamps values beyond ±5 back to ±5 as soon as you touch that slider. Change them only in the editor.",
+" Сделать текущей машиной":" Make this the current car",
+"Экспериментально: тонировка":"Experimental: window tint",
+"Экспериментально: служебные":"Experimental: service",
+"Экспериментально: цвета винила":"Experimental: vinyl colours",
+"Экспериментально: цвета приборов":"Experimental: gauge colours",
+"Экспериментально: цвета дисков (Набор 1)":"Experimental: rim colours (Set 1)",
+"Экспериментально: цвета дисков (Набор 2)":"Experimental: rim colours (Set 2)",
+"Экспериментально: цвета дисков (Набор 3)":"Experimental: rim colours (Set 3)",
+"Экспериментально: кузов (Глянец)":"Experimental: body (Gloss)",
+"Экспериментально: кузов (Металлик)":"Experimental: body (Metallic)",
+"Экспериментально: кузов (Перламутр)":"Experimental: body (Pearl)",
+"Экспериментально: кузов (Матовая)":"Experimental: body (Matte)",
+"Экспериментально: кузов (Хром)":"Experimental: body (Chrome)",
+"Файл загружен":"File loaded",
+"↶ Отменить":"↶ Undo",
+"↷ Вернуть":"↷ Redo",
+"История действий":"Action history",
+"Скачать журнал":"Download log",
+"Отменено: ":"Undone: ",
+"Возвращено: ":"Restored: ",
+" Все трассы в быстрой гонке":" All tracks in Quick Race",
+" Все трассы в сетевой игре":" All tracks in online play",
+" Открыть все карьерные гонки (может сломать порядок прохождения)":" Unlock all career races (may break progression order)",
+" Junkman-детали в быстрой гонке (награда за испытание Burger King)":" Junkman parts in Quick Race (Burger King challenge reward)",
+"Первая галочка открывает все детали и добавляет Junkman-детали в магазин. Автомобили в салоне зависят только от номера в Blacklist. Галочки трасс только добавляют доступ: снятие галочки ничего не закрывает, для отката используйте «Отменить».":"The first option unlocks all parts and adds Junkman parts to the shop. Dealership cars depend only on the Blacklist number. Track options only add access: unticking closes nothing, use Undo to roll back.",
+" Карьера пройдена (заблокирует вкладку Blacklist)":" Career completed (this will lock the Blacklist tab)",
+"Статистика и зал славы":"Statistics and hall of fame",
+"Эти значения игра только показывает в статистике профиля; на геймплей они не влияют.":"The game only displays these values in the profile statistics; they do not affect gameplay.",
+"Пробег (одометр)":"Odometer",
+"Заездов всего":"Total starts",
+"Побед всего":"Total wins",
+"Поражений всего":"Total losses",
+"Гонки: заездов":"Races: starts",
+"Гонки: побед":"Races: wins",
+"Погони: заездов":"Pursuits: starts",
+"Погони: побед":"Pursuits: wins",
+"Сетевая игра: заездов":"Online: starts",
+"Сетевая игра: побед":"Online: wins",
+"Дрэг всего":"Drag total",
+"Имя":"Name",
+"Машина":"Car",
+"Рейтинг":"Bounty",
+"Длительность (с)":"Duration (s)",
+"Копов":"Cops",
+"Повреждено машин":"Cars damaged",
+"Уничтожено машин":"Cars destroyed",
+"Блокпостов":"Roadblocks",
+"Шипов":"Spike strips",
+"Ущерб государству":"Cost to state",
+"Нарушений":"Infractions",
+"Вертолётов":"Helicopters",
+"Цвет винила 3":"Vinyl colour 3",
+"Цвет винила 4":"Vinyl colour 4",
+"Дополнительные слоты наклеек (эксперимент): в меню игры у этих зон только один слот. Рисуются ли остальные, зависит от геометрии зоны.":"Extra decal slots (experimental): the in-game menu offers only one slot for these zones. Whether the rest are drawn depends on the zone's geometry.",
+"Лобовое стекло: дополнительные слоты":"Windscreen: extra slots",
+"Заднее стекло: дополнительные слоты":"Rear window: extra slots",
+"Левое заднее крыло: дополнительные слоты":"Left rear quarter: extra slots",
+"Правое заднее крыло: дополнительные слоты":"Right rear quarter: extra slots",
+"Слот 2":"Slot 2",
+"Слот 3":"Slot 3",
+"Слот 4":"Slot 4",
+"Слот 5":"Slot 5",
+"Слот 6":"Slot 6",
+"Слот 7":"Slot 7",
+"Слот 8":"Slot 8",
+"Скрыть детали (эксперимент)":"Hide parts (experimental)",
+"Скрывает деталь, но не ломает игру: чужая или пустая деталь просто не рисуется. Группы фар и салона определены по тестам, метки слотов указаны для справки.":"Hides a part without breaking the game: a foreign or empty part is simply not drawn. The light and cabin groups were mapped by testing; slot numbers are for reference.",
+" Водитель":" Driver",
+" Салон и тормоза (слоты 24–28)":" Cabin and brakes (slots 24–28)",
+" Левые фары, перед и зад (слоты 29–33)":" Left lights, front and rear (slots 29–33)",
+" Правая задняя фара (слоты 34–38)":" Right rear light (slots 34–38)",
+" Правая передняя фара (слоты 39–42)":" Right front light (slots 39–42)",
+" Салон и водитель, второй способ (слоты 52–61)":" Cabin and driver, second method (slots 52–61)",
+" Капот (деталь чужой модели)":" Hood (part from another model)",
+" Диски (деталь чужой модели)":" Wheels (part from another model)",
+"Сырые слоты (опасно)":"Raw slots (dangerous)",
+"ОПАСНО: запись любого числа в любой из 139 слотов деталей. Неверное значение может сломать машину или вызвать вылет игры. Допустимо от −1 до 32767.":"DANGER: writes any number to any of the 139 part slots. A wrong value can break the car or crash the game. Allowed range: −1 to 32767.",
+"Слот (0–138)":"Slot (0–138)",
+"Значение":"Value",
+"Сейчас в слоте: ":"Currently in slot: ",
+"Записать слот":"Write slot",
+"Слот записан.":"Slot written.",
+"Введите значение":"Enter a value",
+"Копировать в гараж быстрой гонки":"Copy to Quick Race garage",
+"Копия добавлена в гараж быстрой гонки.":"Copy added to the Quick Race garage.",
+"Загрузить пресет…":"Load preset…",
+"Пылесос: аэро +75 (без подпрыгивания)":"Vacuum: aero +75 (no bouncing)",
+"Планер: аэро −10":"Glider: aero −10",
+"Профиль":"Profile",
+"Статистика":"Statistics",
+"Инструменты":"Tools",
+"Главное меню:":"Main menu:",
+"Назад":"Back",
+"Выберите файл профиля Vita (62 669 байт).":"Choose a Vita profile file (62,669 bytes).",
+"Дело № ":"Case file: ",
+"Подозреваемый":"Name",
+"Машин в гараже":"Cars monitored",
+"Общий рейтинг":"Total bounty",
+"Всего побегов":"Pursuits evaded",
+"Всего арестов":"Times busted",
+"Текущая машина":"Current car",
+"Номер в списке":"Blacklist rank",
+"Деньги":"Cash",
+"Номер на двери":"Door number",
+"Розыск":"Heat",
+"текущая":"current",
+"Показатели машины":"Vehicle record",
+"за пределами рекомендованного":"outside recommended range",
+"рекомендовано ±5":"recommended ±5",
+"положение":"position",
+"Поиск в базе данных…":"Searching database…",
+"Проверка контрольных сумм…":"Verifying checksums…",
+"Загрузка досье…":"Retrieving record…",
+"Обновление досье…":"Updating record…",
+"Смена языка…":"Switching language…",
+"Доработки":"Modifications",
+"Настройка набора":"Edit set",
+"Загрузка истории…":"Loading history…",
+"Для обычных гонок":"For regular races",
+"Экспериментальные":"Experimental",
+"Кольцо и спринт":"Circuit and sprint",
+"Бигфут: клиренс +50":"Bigfoot: ride height +50",
+"Сбросить значения":"Reset values",
+"Цвета винила 3–4 (эксперимент)":"Vinyl colours 3–4 (experimental)",
+"Экспериментально: результат в игре не гарантирован.":"Experimental: the in-game result is not guaranteed.",
+"Гараж карьеры":"Career garage",
+"Гараж быстрой гонки":"Quick Race garage",
+"Отдельный список машин быстрой гонки: до 20 штук, не занимает 25 мест карьеры. В карьере эти машины не видны, пока вы не скопируете их туда.":"A separate Quick Race car list: up to 20 cars, it does not use the 25 career slots. These cars are not visible in career until you copy them there.",
+"Копировать в карьеру":"Copy to career",
+"Копия добавлена в гараж карьеры.":"Copy added to the career garage.",
+"Добавить в быструю гонку":"Add to Quick Race",
+"Гараж быстрой гонки заполнен (20 машин)":"Quick Race garage is full (20 cars)",
+"Это не машина гаража быстрой гонки":"This is not a Quick Race garage car",
+"У этой машины нет блока тюнинга":"This car has no tuning block"
 };
 function tr(value) {
  if (typeof value !== "string" || currentLanguage === "ru") return value;
  if (EN[value] !== undefined) return EN[value];
+ const rival = value.match(/^Соперник #(\d+): (.*)$/); if (rival) return `Rival #${rival[1]}: ${rival[2]}`;
  for (const [ru, en] of Object.entries(EN)) {
     if (ru && value.startsWith(ru)) {
         value = en + value.slice(ru.length);
         break;
     }
  }
- let m = value.match(/^Машина (\d+): (.*)$/); if (m) return `Vehicle ${m[1]}: ${tr(m[2])}`;
+ let m = value.match(/^Изменено: (.*)$/); if (m) { const D={"имя":"name","наличные":"cash","жетоны":"tokens","карьера":"career","магазин":"shop","флаги":"flags","форма":"form"}; return "Changed: "+m[1].split(", ").map(x=>D[x]||x.replace(/^Машина (\d+)$/,"Vehicle $1")).join(", "); }
+ m = value.match(/^Машина (\d+): (.*)$/); if (m) return `Vehicle ${m[1]}: ${tr(m[2])}`;
  m = value.match(/^\s*Junkman: (.*)$/); if (m) return `Junkman: ${tr(m[1])}`;
  m = value.match(/^Blacklist #(\d+) · рейтинг проданных машин: (\d+)$/); if (m) return `Blacklist #${m[1]} · Sold Vehicle Bounty: ${m[2]}`;
  value = value.replace(/машина босса #(\d+)/g, "Boss Car #$1")
@@ -253,16 +778,43 @@ function tr(value) {
 function setLanguage(lang, preserve=true) {
  if (lang !== "ru" && lang !== "en") return;
  let saved=[];
- if (preserve && $("form")) saved=[...$("form").querySelectorAll("input,select[data-k]")].map(i=>({k:i.dataset.k,s:i.dataset.s,p:i.dataset.p,t:i.dataset.t,type:i.type,value:i.value,checked:i.checked}));
+ if (preserve && $("form")) saved=[...$("form").querySelectorAll("input[data-k],select[data-k]")].map(i=>({k:i.dataset.k,s:i.dataset.s,p:i.dataset.p,t:i.dataset.t,type:i.type,value:i.value,checked:i.checked}));
  currentLanguage=lang; document.documentElement.lang=lang;
  try { localStorage.setItem("nfsmw-vita-save-editor-language",lang); } catch (_) {}
  $("appTitle").textContent=tr("NFS MW Vita: редактор сохранений");
  $("backupHint").textContent=tr("Сначала сделайте резервную копию сохранения.");
  $("save").textContent=tr("Скачать изменённое сохранение");
  for(const l of ["en","ru"]){const b=$("lang-"+l);b.classList.toggle("active",l===lang);b.setAttribute("aria-pressed",String(l===lang));}
- if(data) render();
- for(const old of saved){const target=[...$("form").querySelectorAll("input,select[data-k]")].find(i=>i.dataset.k===old.k&&i.dataset.s===old.s&&i.dataset.p===old.p&&i.dataset.t===old.t&&i.type===old.type);if(target){target.value=old.value;target.checked=old.checked;target.dispatchEvent(new Event("change"));}}
+ applyChrome();
+ if(data) {render();renderTools()}
+ for(const old of saved){const target=[...$("form").querySelectorAll("input[data-k],select[data-k]")].find(i=>i.dataset.k===old.k&&i.dataset.s===old.s&&i.dataset.p===old.p&&i.dataset.t===old.t&&i.type===old.type);if(target){target.value=old.value;target.checked=old.checked;target.dispatchEvent(new Event("change"));}}
 }
+
+// ---- Оболочка интерфейса: разделы, досье, загрузка, сообщения ----
+const VIEWS=[["profile","Профиль"],["tokens","Жетоны"],["garage","Гараж"],["global","Открыть в игре"],["career","Blacklist"],["stats","Статистика"],["tools","Инструменты"]];
+let curView="home";
+const wide=matchMedia("(min-width:900px)");
+const num=x=>Math.round(x).toLocaleString(currentLanguage==="ru"?"ru-RU":"en-US");
+function applyView(){const shown=curView==="home"&&wide.matches?"profile":curView;
+ document.body.dataset.view=curView;
+ for(const p of document.querySelectorAll(".pane"))p.classList.toggle("on",(p.dataset.pane||"tools")===shown);
+ for(const b of $("menu").querySelectorAll("button")){if(b.dataset.view===shown)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+ const v=VIEWS.find(v=>v[0]===curView);$("viewTitle").textContent=v?tr(v[1]):"Rap Sheet"}
+function go(v){curView=v;applyView();window.scrollTo(0,0)}
+function applyChrome(){$("emptyText").textContent=tr("Выберите файл профиля Vita (62 669 байт).");$("backText").textContent=tr("Назад");
+ const m=$("menu");m.innerHTML="";m.append(el("h4","Главное меню:"));for(const [id,title] of VIEWS){const b=button(title,()=>go(id));b.dataset.view=id;m.append(b)}applyView()}
+function renderSheet(){const sum=k=>info.cars.reduce((n,c)=>n+c[k],0),cur=info.cars.find(c=>c.current),sheet=$("sheet");sheet.innerHTML="";
+ for(const [label,value] of [["Подозреваемый",info.name],["Общий рейтинг",num(info.sold+sum("bounty"))],["Деньги",num(info.cash)],["Номер в списке","#"+info.blacklist],["Машин в гараже",info.cars.length],["Всего побегов",num(sum("escapes"))],["Всего арестов",num(sum("busts"))],["Текущая машина",cur?tr(cur.name):"—"]]){const d=document.createElement("div");d.textContent=tr(label)+": "+value;sheet.append(d)}
+ $("casefile").textContent=tr("Дело № ")+"MW-"+String(info.blacklist).padStart(2,"0")+String(info.cars.length).padStart(2,"0")+"-"+info.name;
+ document.body.classList.add("loaded")}
+let working=false;
+function showBusy(lines){const box=$("busyLines");box.innerHTML="";for(const t of lines)box.append(el("div",t));$("busy").hidden=false}
+function idle(){$("busy").hidden=true}
+// the delay lets the browser paint the progress bar before a synchronous heavy step
+function busy(line,fn){if(working)return;working=true;showBusy([line]);setTimeout(()=>{try{fn()}finally{working=false;idle()}},60)}
+function say(text,type){const m=$("msg");m.dataset.type=type||"ok";m.textContent=text}
+const note=(cls,text)=>{const p=el("p",text);p.className=cls;return p};
+const chip=(text,cls)=>{const e=document.createElement("span");e.className="chip"+(cls?" "+cls:"");e.textContent=text;return e};
 
 const F=[["bounty","Рейтинг (bounty)"],["heat","Уровень розыска (1–5)"],["escapes","Побеги"],["busts","Аресты"],["strikes","Страйки (арестов у машины)"]];
 const T={1:"Тормоза",2:"Двигатель",3:"Нитро (NOS)",4:"Турбонаддув",5:"Подвеска",6:"Шины",7:"Трансмиссия",8:"Обвес кузова",9:"Капот",10:"Спойлер",11:"Диски",12:"Воздухозаборник на крыше",13:"Приборная панель",14:"Винил",15:"Наклейки",16:"Покраска",17:"Выход из тюрьмы",20:"Доп. страйк (изъятие)",21:"Возврат изъятой машины"};
@@ -275,74 +827,291 @@ function button(text,fn){const b=el("button",text);b.type="button";b.onclick=fn;
 // Two-tap confirmation inside the page: some mobile viewers silently block confirm()
 function removeButton(fn){let armed=false;const b=button("Удалить машину",()=>{if(armed)return fn();armed=true;b.textContent=tr("Нажмите ещё раз, чтобы удалить");setTimeout(()=>{armed=false;b.textContent=tr("Удалить машину")},5000);});return b}
 const paintName=p=>tr(FINISH[p[1]])+" "+p[2];
+const touched=new Set();
+function lazyFill(s,id,open,fill){if(open.has(id)||touched.has(id)){touched.add(id);fill(s)}else s.addEventListener("toggle",()=>{if(s.open&&!touched.has(id)){touched.add(id);fill(s)}})}
 function group(parent,id,title,open){const s=el("details");s.dataset.id=id;s.append(el("summary",title));s.open=open.has(id);parent.append(s);return s}
 // Option lists for one car: {field:[[group title,[[value,label,color?],...]],...]}
 function menus(c){const o=lookOptions(MODELS[c.look.model]),stock=c.look.stock,brands={};
- o.paint=Object.keys(FINISH).map(f=>[FINISH[f],PAINTS.filter(p=>p[1]===f).map(p=>[p[0],paintName(p),p[3]])]);
+ o.paint=addExtra(Object.keys(FINISH).map(f=>[FINISH[f],PAINTS.filter(p=>p[1]===f).map(p=>[p[0],paintName(p),p[3]])]),"body");
  for(const [i,n] of WHEELS)(brands[n.split(" ")[0]]||(brands[n.split(" ")[0]]=[])).push([i,n]);
  o.wheels=[["Заводские",[[stock,"Стоковые"]]],...Object.entries(brands)];return o}
+const SHORTTAG={"Обычные спойлеры":["Обычные","Standard"],"Для хэтчбеков":["Хэтчбек","Hatchback"],"Для Porsche":["Porsche","Porsche"],"Для Carrera":["Carrera","Carrera"]};
+function groupTag(title,label,text){if(!title)return"";const t=title.replace(/ ✓$/,"");if(t==="Заводские")return"";const sh=SHORTTAG[t];if(sh)return sh[currentLanguage==="ru"?0:1];
+ const tt=tr(t).replace(/^(Experimental|Экспериментально): /,currentLanguage==="ru"?"Эксп.: ":"Exp.: ");
+ return tt===tr(label)||text.toLowerCase().includes(tt.toLowerCase())?"":tt}
 const templates=new Map();
 function pick(parent,c,opts,kind,label){const groups=opts[kind];if(!groups)return;
  // long lists are identical for every car, so build them once and clone
- const key=currentLanguage+"|"+kind+"|"+(kind==="wheels"?c.look.stock:["body","spoiler","hood"].includes(kind)?c.look.model:"");
+ const key=currentLanguage+"|"+(/^d\d+$/.test(kind)?"decal":kind)+"|"+(kind==="wheels"?c.look.stock:["body","spoiler","hood"].includes(kind)?c.look.model:"");
  if(!templates.has(key)){const q=el("select");q.append(el("option"));
   for(const [title,items] of groups){let g=q;if(title){g=el("optgroup");g.label=tr(title);q.append(g)}for(const [value,text] of items){const o=el("option",text);o.value=value;g.append(o)}}templates.set(key,q)}
  const q=templates.get(key).cloneNode(true),all=groups.flatMap(g=>g[1]),found=all.find(x=>x[0]===c.look[kind]),l=el("label",label);
- q.options[0].value="";q.options[0].textContent=tr("Сейчас: ")+(found?tr(found[1]):tr("особое"));
+ const fg=found&&groups.find(g=>g[1].includes(found)),tag=found?groupTag(fg[0],label,tr(found[1])):"";
+ q.options[0].value="";q.options[0].textContent=tr("Сейчас: ")+(found?tr(found[1])+(tag?" | "+tag:""):tr("особое"));
  Object.assign(q.dataset,{k:kind,s:c.slot});l.append(q);parent.append(l);
  if(all.some(x=>x[2])){const sw=el("div");sw.className="swatch";const show=()=>{const x=all.find(x=>x[0]===(q.value!==""?+q.value:c.look[kind]));sw.style.background=x&&x[2]||"transparent";sw.hidden=!(x&&x[2])};q.addEventListener("change",show);show();parent.append(sw)}}
 function stylingGroup(s,c,opts){for(const [kind,label] of [["body","Обвес"],["spoiler","Спойлер"],["wheels","Диски"],["hood","Капот"],["roof","Воздухозаборник"]]){pick(s,c,opts,kind,label);
   if(kind==="spoiler"&&opts.spoiler)s.append(el("p","✓ — набор спойлеров, который точно подходит этой машине."))}}
+
+const SLIDERINFO=[
+["Рулевое управление","Угол поворота колёс ×(1 + 0,04 × значение). При +5 — на 20% больше, при −5 — на 20% меньше. Дальше: около −25 руль перестаёт поворачивать, ниже — поворачивает в обратную сторону. Большие плюсы дают резкие развороты на скорости."],
+["Управляемость","Боковое сцепление ×(1 + 0,04 × значение), продольное (разгон и торможение) ×(1 − 0,04 × значение). Плюс — машина цепче в поворотах, но хуже разгоняется и тормозит; минус — наоборот, склонность к заносу. Около ±25 одно из сцеплений обнуляется: машина не едет или не поворачивает."],
+["Тормоза","Баланс: передние тормоза ×(1 + 0,1 × значение), задние ×(1 − 0,1 × значение). Около ±10 одна ось перестаёт тормозить, за этим пределом начинает разгонять машину при торможении. Минус — задние тормозят сильнее, машина легче уходит в занос."],
+["Клиренс","Прибавка к высоте подвески в дюймах: значение ÷ 5. +5 — на дюйм выше, −5 — на дюйм ниже. Большие плюсы поднимают машину как бигфут. Сильный минус опускает кузов ниже уровня дороги: машина скребёт или застревает (предел зависит от машины)."],
+["Аэродинамика","Лобовое сопротивление и прижимная сила ×(1 + 0,05 × значение). Плюс — больше прижим, но ниже максимальная скорость; минус — быстрее по прямой, но легче срывается в занос. Около −20 оба эффекта обнуляются, ниже — прижимная сила тянет вверх."],
+["Закись азота","Мощность нитро +5% на каждую единицу, длительность −5% на единицу. Около +20 запас нитро обнуляется — нитро ломается, ниже −20 мощность отрицательная (машину тормозит)."],
+["Турбонаддув","Смещает порог включения турбо и перераспределяет наддув: плюс — слабее на низких оборотах и сильнее на высоких, минус — наоборот. За ±20 наддув на одном из диапазонов становится отрицательным и душит мотор."]];
+const SLIDERPRESETS=[
+["Для обычных гонок",[["Кольцо и спринт",[2,4,0,-3,5,0,0]],["Истребитель",[-2,-1,0,-1,-6,2,0]],["Секундомер",[3,0,2,-2,0,3,0]],["Дрэг",[-2,-3,0,-1,-8,3,2]]]],
+["Экспериментальные",[["Бигфут: клиренс +50",[0,0,0,50,0,0,0]],["Пылесос: аэро +75 (без подпрыгивания)",[0,0,0,0,75,0,0]],["Планер: аэро −10",[0,0,0,0,-10,0,0]]]]];
+const SLIDERNAMES=["Рулевое управление","Управляемость","Тормоза","Клиренс","Аэродинамика","Закись азота","Турбонаддув"];
+function setSliders(g,p,values){values.forEach((x,i)=>{const n=g.querySelector(`[data-k="slider"][data-p="${p}:${i}"]`);n.value=x;n.dispatchEvent(new Event("input",{bubbles:true}))})}
+function sliderGroup(s,c,open){
+ s.append(note("warn","Шкала как в игре: от −5 до +5 (центр 0). Можно вводить и больше, но за пределами ±5 игра не рассчитывалась и поведение машины может сломаться. Подробности — по кнопке ⓘ."),note("warn","Значения за пределами ±5 игра в своём меню обрезает до ±5, как только вы тронете этот ползунок. Меняйте их только в редакторе."));
+ const l=el("label","Активный набор"),q=el("select");for(let p=0;p<3;p++){const o=el("option","Набор "+(p+1));o.value=p;q.append(o)}q.value=q.defaultValue=String(c.sliders.active);
+ for(const o of q.options)o.defaultSelected=o.value===q.value;Object.assign(q.dataset,{k:"active",s:c.slot});l.append(q);s.append(l);
+ const tabs=el("div"),sets=el("div"),groups=[],keys=[];tabs.className="segmented";sets.className="sets";s.append(el("h4","Настройка набора"),tabs,sets);
+ const select=p=>groups.forEach((g,i)=>{g.open=i===p;keys[i].setAttribute("aria-pressed",String(i===p))});
+ for(let p=0;p<3;p++){const g=group(sets,`c${c.slot}-dyno${p}`,"Набор "+(p+1),open);groups.push(g);keys.push(button("Набор "+(p+1),()=>select(p)));tabs.append(keys[p]);
+  {const ps=el("select"),list=SLIDERPRESETS.flatMap(x=>x[1]);ps.setAttribute("aria-label",tr("Загрузить пресет…"));ps.append(el("option","Загрузить пресет…"));ps.options[0].value="";
+   let n=0;for(const [title,items] of SLIDERPRESETS){const og=el("optgroup");og.label=tr(title);for(const x of items){const o=el("option",x[0]);o.value=n++;og.append(o)}ps.append(og)}
+   ps.onchange=()=>{if(ps.value==="")return;setSliders(g,p,list[+ps.value][1]);ps.value=""};g.append(ps)}
+  for(let i=0;i<7;i++){const row=el("div"),head=el("div"),ctl=el("div"),track=el("div"),n=el("input"),r=el("input"),over=el("span","за пределами рекомендованного");
+   row.className="slider";head.className="head";ctl.className="ctl";track.className="track";over.className="over";
+   n.type="number";n.step="0.5";n.inputMode="decimal";n.setAttribute("aria-label",tr(SLIDERNAMES[i]));
+   n.value=n.defaultValue=String(Math.round(c.sliders.sets[p][i]*50)/10);Object.assign(n.dataset,{k:"slider",s:c.slot,p:p+":"+i});
+   // the range has no data-k: only the number field is collected, so values beyond the track survive
+   r.type="range";r.min=-10;r.max=10;r.step=0.5;r.setAttribute("aria-label",tr(SLIDERNAMES[i])+": "+tr("положение"));
+   const sync=()=>{const x=Number(n.value)||0,out=Math.abs(x)>5;r.value=Math.max(-10,Math.min(10,x));over.hidden=!out;row.classList.toggle("out",out)};
+   n.addEventListener("input",sync);n.addEventListener("change",sync);r.addEventListener("input",()=>{n.value=r.value;sync()});
+   const info=el("p",SLIDERINFO[i][1]);info.hidden=true;const b=button("ⓘ",()=>{info.hidden=!info.hidden;b.setAttribute("aria-expanded",String(!info.hidden))});b.title=tr("Что делает эта регулировка");b.setAttribute("aria-label",b.title);b.setAttribute("aria-expanded","false");
+   const zone=el("div"),scale=el("div");zone.className="zone";scale.className="scale";scale.append(el("span","−10"),el("span","рекомендовано ±5"),el("span","+10"));
+   head.append(el("span",SLIDERNAMES[i]),over,b);track.append(r,zone,scale);ctl.append(track,n);row.append(head,ctl,info);g.append(row);sync()}}
+ groups.forEach((g,p)=>g.append(button("Сбросить значения",()=>setSliders(g,p,[0,0,0,0,0,0,0]))));
+ const was=groups.findIndex(g=>g.open);select(was<0?c.sliders.active:was)}
+function hideGroup(s,c){s.append(note("warn","Скрывает деталь, но не ломает игру: чужая или пустая деталь просто не рисуется. Группы фар и салона определены по тестам, метки слотов указаны для справки."));
+ for(const [id,label] of HIDEGROUPS){if(!(c.hidden&&id in c.hidden))continue;const l=el("label"),i=el("input");i.type="checkbox";i.checked=i.defaultChecked=!!c.hidden[id];Object.assign(i.dataset,{k:"hide",s:c.slot,p:id});l.append(i,el("span"," "+label));s.append(l)}}
+function rawGroup(s,c){s.append(note("danger","ОПАСНО: запись любого числа в любой из 139 слотов деталей. Неверное значение может сломать машину или вызвать вылет игры. Допустимо от −1 до 32767."));
+ const a=el("label","Слот (0–138)"),sl=el("input");sl.type="number";sl.min=0;sl.max=138;sl.value="0";a.append(sl);
+ const b=el("label","Значение"),va=el("input");va.type="number";va.min=-1;va.max=32767;b.append(va);
+ const cur=el("p"),upd=()=>{const n=+sl.value;cur.textContent=tr("Сейчас в слоте: ")+(Number.isInteger(n)&&n>=0&&n<139?c.raw[n]:"—");if(va.value==="")va.value=Number.isInteger(n)&&n>=0&&n<139?c.raw[n]:""};
+ sl.addEventListener("input",()=>{va.value="";upd()});upd();
+ s.append(a,cur,b,button("Записать слот",()=>{try{const n=+sl.value,x=+va.value;if(va.value==="")throw Error("Введите значение");act({cars:[{slot:c.slot,raw:{[n]:x}}]},"Слот записан.")}catch(err){fail(err)}}))}
+function qrGroup(parent,open){const s=group(parent,"qr",tr("Гараж быстрой гонки")+" ("+info.qr.length+"/20)",open),full=info.qr.length>=20;
+ s.append(el("p","Отдельный список машин быстрой гонки: до 20 штук, не занимает 25 мест карьеры. В карьере эти машины не видны, пока вы не скопируете их туда."));
+ for(const q of info.qr){const row=el("div"),name=el("div",q.name),bar=el("div");row.className="qrcar";bar.className="pair";
+  bar.append(button("Копировать в карьеру",()=>act({qrcareer:[q.j]},"Копия добавлена в гараж карьеры.")),removeButton(()=>act({qrremove:[q.j]},"Машина удалена.")));row.append(name,bar);s.append(row)}
+ const a=group(s,"qr-add","Добавить машину",open),sel=picker(),b=button("Добавить в быструю гонку",()=>act({qradd:[sel.value]},"Машина добавлена."));
+ sel.setAttribute("aria-label",tr("Машина"));b.disabled=full;a.append(sel,b);if(full)a.append(note("warn","Гараж быстрой гонки заполнен (20 машин)"))}
+function statsGroup(form,open){const s=group(form,"stats","Статистика и зал славы",open);
+ const num=(label,val,path,step)=>{const l=el("label",label),i=el("input");i.type="number";i.step=step||"1";i.inputMode="decimal";i.value=i.defaultValue=String(val);Object.assign(i.dataset,{k:"stat",p:path});l.append(i);s.append(l)};
+ const st=info.stats;
+ s.append(el("p","Эти значения игра только показывает в статистике профиля; на геймплей они не влияют."));
+ num("Пробег (одометр)",+st.odometer.toFixed(2),"odometer","0.1");num("Заездов всего",st.starts,"starts");num("Побед всего",st.wins,"wins");num("Поражений всего",st.losses,"losses");
+ [["Гонки: заездов","Гонки: побед"],["Погони: заездов","Погони: побед"],["Сетевая игра: заездов","Сетевая игра: побед"]].forEach(([a,b],i)=>{num(a,st.cats[i][0],"cats:"+i+":0");num(b,st.cats[i][1],"cats:"+i+":1")});
+ num("Дрэг всего",st.drag,"drag");
+ const keys=Object.entries(MODELS).filter(([k,m])=>!m[3]).map(([k,m])=>[k,m[0]]).sort((a,b)=>a[1].localeCompare(b[1]));
+ st.pursuits.forEach((p,i)=>{const g=group(s,"stats-p"+i,L("Зал славы погонь","Pursuit hall of fame")+" #"+(i+1)+": "+(p.name||"—"),open);
+  const nl=el("label","Имя"),ni=el("input");ni.maxLength=11;ni.value=ni.defaultValue=p.name;Object.assign(ni.dataset,{k:"stat",p:"pn:"+i+":name"});nl.append(ni);g.append(nl);
+  const cl=el("label","Машина"),cs=el("select");const known=keys.some(([k])=>k===p.car);if(!known){const o=el("option","0x"+p.car);o.value=p.car;cs.append(o)}for(const [k,n] of keys){const o=el("option",n);o.value=k;cs.append(o)}cs.value=p.car;for(const o of cs.options)o.defaultSelected=o.value===p.car;Object.assign(cs.dataset,{k:"stat",p:"pn:"+i+":car"});cl.append(cs);g.append(cl);
+  for(const [f,label] of PURFIELDS){const l=el("label",label),x=el("input");x.type="number";x.step=f==="length"?"0.25":"1";x.value=x.defaultValue=String(p[f]);Object.assign(x.dataset,{k:"stat",p:"pn:"+i+":"+f});l.append(x);g.append(l)}})}
 const TUNEORDER=[4,3,2,6,0,1,5]; // engine, transmission, suspension, NOS, tires, brakes, turbo
 function tuningGroup(s,c){for(const i of TUNEORDER){const max=c.tune.caps[i];if(!max)continue;const l=el("label",`${P[i]} (0–${max})`),q=el("input");q.type="number";q.min=0;q.max=max;q.value=q.defaultValue=c.tune.levels[i];Object.assign(q.dataset,{k:"level",s:c.slot,p:i});l.append(q);
   const jl=el("label"),j=el("input");j.type="checkbox";j.checked=j.defaultChecked=!!(c.tune.junk&(1<<i));Object.assign(j.dataset,{k:"junk",s:c.slot,p:i});jl.append(j,tr(" Junkman: "+P[i]));s.append(l,jl)}
  s.append(button("Максимальные уровни",()=>{for(const q of s.querySelectorAll('[data-k="level"]'))q.value=q.max}))}
 function finishGroup(s,c,opts,open){const add=(box,list)=>{for(const [kind,label] of list)pick(box,c,opts,kind,label)};
- add(s,[["paint","Краска"],["vinyl","Винил"],["vcolor1","Цвет винила 1"],["vcolor2","Цвет винила 2"],["rim","Покраска дисков"],["tint","Тонировка"]]);
+ add(s,[["paint","Краска"],["vinyl","Винил"],["vcolor1","Цвет винила 1"],["vcolor2","Цвет винила 2"]]);
+ {const x=group(s,`c${c.slot}-vinylx`,"Цвета винила 3–4 (эксперимент)",open);x.append(note("warn","Экспериментально: результат в игре не гарантирован."));add(x,[["vcolor3","Цвет винила 3"],["vcolor4","Цвет винила 4"]])}
+ add(s,[["rim","Покраска дисков"],["tint","Тонировка"]]);
  const id=`c${c.slot}-decals`,d=group(s,id,"Декали",open);
  add(d,[["d83","Лобовое стекло"],["d91","Заднее стекло"]]);
  for(const [side,first,title] of [["left",99,"Левая дверь"],["right",107,"Правая дверь"]])add(group(d,id+side,title,open),[0,1,2,3,4,5].map(n=>["d"+(first+n),"Слот "+(n+1)]));
  add(d,[["d115","Левое заднее крыло"],["d123","Правое заднее крыло"]]);
+ d.append(el("p","Дополнительные слоты наклеек (эксперимент): в меню игры у этих зон только один слот. Рисуются ли остальные, зависит от геометрии зоны."));
+ for(const [first,title] of [[84,"Лобовое стекло"],[92,"Заднее стекло"],[116,"Левое заднее крыло"],[124,"Правое заднее крыло"]])add(group(d,id+"x"+first,title+": дополнительные слоты",open),Array.from({length:7},(_,n)=>["d"+(first+n),"Слот "+(n+2)]));
  add(s,[["number","Номер на дверях"]]);
  add(group(s,`c${c.slot}-gauges`,"Приборы",open),[["hud","Стиль приборов"],["hudback","Цвет циферблата"],["hudneedle","Цвет стрелки"],["hudmarks","Цвет шкалы"]])}
+function buildGroup(s,c){const supported={styling:!!(c.look&&MODELS[c.look.model]&&carType(MODELS[c.look.model])),tuning:!!(c.tune&&c.tune.caps.some(x=>x)),finish:!!c.look},boxes={};
+ s.append(el("p","Отметьте, что переносить:"));
+ for(const [part,label] of [["styling","Стайлинг"],["tuning","Тюнинг"],["finish","Отделка"]]){if(!supported[part])continue;const l=el("label"),i=el("input");i.type="checkbox";i.checked=i.defaultChecked=true;Object.assign(i.dataset,{k:"part",s:c.slot,p:part});l.append(i,el("span"," "+tr(label)));boxes[part]=i;s.append(l)}
+ const parts=()=>{const p=Object.fromEntries(BUILDPARTS.map(n=>[n,!!(boxes[n]&&boxes[n].checked)]));if(!Object.values(p).some(x=>x))throw Error("Отметьте хотя бы один раздел");return p};
+ const guard=fn=>()=>{try{fn()}catch(err){fail(err)}};
+ const others=info.cars.filter(o=>o.slot!==c.slot);
+ if(others.length){const l=el("label","Скопировать с другой машины"),q=el("select");for(const o of others){const x=el("option",`Машина ${o.slot+1}: ${o.name}`);x.value=o.slot;q.append(x)}Object.assign(q.dataset,{k:"from",s:c.slot});l.append(q);
+  s.append(l,button("Применить",guard(()=>act({builds:[{slot:c.slot,from:+q.value,parts:parts()}]},"Сборка скопирована."))));}
+ s.append(el("h4","Пресеты"),button("Сохранить сборку в файл",guard(()=>{const p=parts(),b=getBuild(write(data,collect()),c.slot);for(const n of BUILDPARTS)if(!p[n])delete b[n];
+  if(!BUILDPARTS.some(n=>b[n]))throw Error("Для этой машины в сборке нечего переносить");
+  const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:"application/octet-stream"}));a.download="build-"+(tr(b.car).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"car")+".json";a.click();say(tr("Сборка сохранена в файл ")+a.download)})));
+ const l=el("label","Загрузить сборку из файла"),file=el("input");file.type="file";Object.assign(file.dataset,{k:"file",s:c.slot});
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const p=parts();if(f.size>100000)throw Error("Это не файл сборки");let b;try{b=JSON.parse(await f.text())}catch(_){throw Error("Это не файл сборки")}
+  file.value="";act({builds:[{slot:c.slot,build:b,parts:p}]},"Сборка загружена.")}catch(err){file.value="";fail(err)}};
+ l.append(file);s.append(l);}
 function picker(){const s=el("select");for(const g of ["Стоковые","Готовые сборки",XGROUP,"Трафик", "Полиция", "Скрытые версии машин", "Высокий риск: фуры, прицепы, вертолёт"]){const o=el("optgroup");o.label=tr(g);for(const c of info.catalog.filter(c=>c.group===g)){const x=el("option",c.name);x.value=c.id;o.append(x)}s.append(o)}return s}
+const RACETYPES={1:"Круг",2:"Спринт",3:"Выбывание",4:"Секундомер",5:"Истребитель",7:"Дрэг",8:"Испытание",9:"Испытание"};
+const MILETYPES={0x2377E50D:"Рейтинг за погоню",0xFD989A3A:"Ущерб за погоню",0xDCFC0710:"Общий ущерб",0x5392E4FD:"Оторваться от погони быстрее, сек",0xEB45F99D:"Прорвать заграждения",0xCDF36FC2:"Преодолеть шипы",0x1BF724E1:"Штрафы за ущерб имуществу",0x033FA23A:"Продержаться в погоне, сек",0x4FC942CA:"Уничтожить копов",0x3FD1884D:"Уничтожить копов за погоню",0x9F8E56CE:"Копов в погоне",0xCA9AFDF0:"Всего копов в погоне",0xA61CAC24:"Нарушений всего",0x850A64BC:"Повредить копов"};
+function rewardsGroup(g,s){const l=el("label","Соперник"),q=el("select"),cards=el("div");
+ for(let n=15;n>=2;n--){const o=el("option",`#${n} ${BOSSNAMES[n]}`);o.value=n;q.append(o)}q.value=s.endgame?2:Math.min(15,s.bin+1);q.dataset.k="rewardrival";l.append(q);
+ const show=()=>{cards.innerHTML="";for(const c of REWARDS[q.value]){if(c===19)continue;const l=el("label"),i=el("input");i.type="checkbox";Object.assign(i.dataset,{k:"reward",p:c});
+   l.append(i,el("span"," "+(c===PINKSLIP?tr("Машина соперника"):c<17?"Junkman: "+tr(T[c]):tr(T[c]))));cards.append(l)}};q.onchange=show;show();
+ g.append(el("p","Карточки, которые игра предлагает после победы (в игре можно взять две). Денежная награда не выдаётся: измените наличные вверху."),l,cards,
+  button("Получить выбранное",()=>{const picked=[...cards.querySelectorAll("input:checked")].map(i=>+i.dataset.p);if(!picked.length)return fail(Error("Выберите хотя бы одну награду"));act({rewards:{rival:+q.value,cards:picked}},"Награды получены.")}));}
+function careerGroup(form,open){const s=careerState(data);if(!s)return;const box=group(form,"career","Blacklist",open);
+ const overview=()=>{const all=group(box,"career-all","Все соперники",open);
+  for(let n=15;n>=1;n--){const r=careerState(data,n);all.append(el("p",`#${n} ${r.rival} — `+tr(s.endgame||n>s.bin?"побеждён":n===s.bin?"текущий":"впереди")+`. ${tr("Гонки")} ${r.doneRaces}/${r.needRaces}, ${tr("Пари")} ${r.doneMiles}/${r.needMiles}, ${tr("Рейтинг")} ${r.needBounty}`))}
+  rewardsGroup(group(box,"career-rewards","Награды соперников",open),s)};
+ if(s.endgame){box.append(note("warn","Карьера пройдена. Гонки можно перепроходить в самой игре; менять прогресс после финала редактор пока не умеет."));overview();return}
+ box.append(el("p",`Соперник #${s.bin}: ${s.rival}`));
+ for(const [label,have,need] of [["Гонки",s.doneRaces,s.needRaces],["Пари",s.doneMiles,s.needMiles],["Рейтинг",s.bounty,s.needBounty]])box.append(el("p",tr(label)+`: ${have} / ${need}${have>=need?" ✓":""}`));
+ const list=(id,title,items,kind,text)=>{const g=group(box,"career-"+id,title,open);for(const x of items){const l=el("label"),i=el("input");i.type="checkbox";i.checked=i.defaultChecked=x.done;i.disabled=!x.done&&!x.open;Object.assign(i.dataset,{k:kind,p:x.i});l.append(i,el("span"," "+text(x,items.indexOf(x)+1)+(!x.done&&!x.open?tr(" (ещё закрыто)"):"")));g.append(l)}};
+ list("races","Гонки",s.races,"race",(x,n)=>`${n}. ${tr(RACETYPES[x.type]||"Гонка")}: ${x.track}${x.cops?" 🚓":""}`);
+ list("miles","Пари",s.miles,"mile",(x,n)=>`${n}. ${tr(MILETYPES[x.type]||"Пари")}: ${Math.round(x.need)}`);
+ list("traps","Радары",s.traps,"trap",(x,n)=>`${n+s.miles.length}. ${tr("Радар")}: ${Math.round(x.need*3.6)} ${tr("км/ч")}`);
+ const bossBox=group(box,"career-boss","Гонки босса",open);
+ s.boss.forEach((x,n)=>bossBox.append(el("p",`${n+1}. ${tr(RACETYPES[x.type]||"Гонка")}: ${x.track} — `+tr(x.done?"пройдена":x.open?"доступна":"закрыта"))));
+ box.append(el("p","Снимите галочку, чтобы пройти событие заново. 🚓 — гонка с полицией."));
+ overview();
+ const l=el("label","Выбрать соперника"),q=el("select");for(let n=15;n>=1;n--){const o=el("option",`#${n} ${BOSSNAMES[n]}`);o.value=n;q.append(o)}q.value=s.bin;q.dataset.k="rival";l.append(q);
+ box.append(l,button("Перейти к сопернику",()=>{if(+q.value===s.bin)return fail(Error("Этот соперник уже выбран"));act({career:{rival:+q.value}},"Соперник изменён.")}),
+  el("p","Вперёд: боссы пропущенных соперников считаются побеждёнными, награды не выдаются. Назад: можно повторить бой с боссом, пройденные гонки и пари сохраняются."));
+ box.append(button("Подготовить к боссу",()=>act({career:{prepare:true}},"Требования выполнены, бой с боссом открыт.")),
+  el("p","Если рейтинга не хватает, он добавится текущей машине."));}
 function render(){const form=$("form"),open=new Set([...form.querySelectorAll("details[open]")].map(x=>x.dataset.id));
  info=read(data);form.innerHTML="";
+ const pane={};for(const [id] of VIEWS){if(id==="tools")continue;const p=el("div");p.className="pane";p.dataset.pane=id;form.append(p);pane[id]=p}
  const nl=el("label","Имя профиля"),n=el("input");n.maxLength=15;n.value=n.defaultValue=info.name;n.dataset.k="name";nl.append(n);
- form.append(el("p",`Blacklist #${info.blacklist} · рейтинг проданных машин: ${info.sold}`),nl,field("Наличные",info.cash,"cash"));
- const tok=group(form,"tokens","Жетоны",open);
+ pane.profile.append(el("p",`Blacklist #${info.blacklist} · рейтинг проданных машин: ${info.sold}`),nl,field("Наличные",info.cash,"cash"));
+ const tok=group(pane.tokens,"tokens","Жетоны",open);tok.open=true;
  for(const [id,title,types] of GROUPS){const s=group(tok,"g-"+id,title,open);for(const k of types){const f=field(T[k],info.tokens[k],"token");f.lastChild.dataset.t=k;f.lastChild.min=0;s.append(f);}}
- const garage=group(form,"garage","Гараж",open);
- for(const c of info.cars){const s=group(garage,"c"+c.slot,`Машина ${c.slot+1}: ${c.name}`,open);for(const [k,l] of F)s.append(field(l,+c[k].toFixed(2),k,c.slot));
-  const opts=c.look&&menus(c),sub=(name,title)=>group(s,`c${c.slot}-${name}`,title,open);
-  if(opts&&opts.body)stylingGroup(sub("style","Стайлинг"),c,opts);
-  if(c.tune&&c.tune.caps.some(x=>x))tuningGroup(sub("tune","Тюнинг"),c);
-  if(opts)finishGroup(sub("finish","Отделка"),c,opts,open);
+ const gl=group(pane.global,"global","Открыть в игре",open);gl.open=true;
+ for(const [k,t] of [["unlockall"," Все детали и Junkman в магазине тюнинга"],["bonus"," Бонусные машины в салоне"],["qrtracks"," Все трассы в быстрой гонке"],["onlinetracks"," Все трассы в сетевой игре"],["careertracks"," Открыть все карьерные гонки (может сломать порядок прохождения)"],["bkjunk"," Junkman-детали в быстрой гонке (награда за испытание Burger King)"],["beaten"," Карьера пройдена (заблокирует вкладку Blacklist)"]]){const l=el("label"),i=el("input");i.type="checkbox";i.checked=i.defaultChecked=info[k];i.dataset.k=k;l.append(i,el("span",t));if(k==="beaten"||k==="careertracks")l.className="warn";gl.append(l)}
+ gl.append(el("p","Первая галочка открывает все детали и добавляет Junkman-детали в магазин. Автомобили в салоне зависят только от номера в Blacklist."),
+  button("Открыть товары магазина для текущего соперника",()=>act({shop:true},"Товары магазина открыты.")));
+ statsGroup(pane.stats,open);pane.stats.firstChild.open=true;
+ careerGroup(pane.career,open);
+ if(pane.career.firstChild)pane.career.firstChild.open=true;else pane.career.append(note("warn","Прогресс Blacklist в этом сейве недоступен"));
+ const garage=group(pane.garage,"garage","Гараж карьеры",open);garage.open=true;
+ for(const c of info.cars){const s0=group(garage,"c"+c.slot,`Машина ${c.slot+1}: ${c.name}`,open);s0.className="car";
+  {const sm=s0.firstChild,title=el("span");title.className="name";title.textContent=sm.textContent;sm.textContent="";sm.append(title);
+   if(c.current)sm.append(chip(tr("текущая"),"cur"));
+   if(c.look&&c.look.number>=0)sm.append(chip(tr("Номер на двери")+" "+String(c.look.number).padStart(2,"0")));
+   sm.append(chip(tr("Рейтинг")+" "+num(c.bounty)),chip(tr("Розыск")+" "+(+c.heat.toFixed(2))))}
+  lazyFill(s0,"c"+c.slot,open,s=>{
+  if(!c.current){const l=el("label"),i=el("input");l.className="makecur";i.type="checkbox";Object.assign(i.dataset,{k:"makecurrent",s:c.slot});l.append(i,el("span"," Сделать текущей машиной"));s.append(l)}
+  s.append(el("h4","Показатели машины"));for(const [k,l] of F)s.append(field(l,+c[k].toFixed(2),k,c.slot));
+  s.append(el("h4","Доработки"));
+  const opts=c.look&&menus(c),sub=(name,title)=>group(s,`c${c.slot}-${name}`,title,open),lz=(name,title,fill)=>lazyFill(sub(name,title),`c${c.slot}-${name}`,open,fill);
+  if(opts&&opts.body)lz("style","Стайлинг",g=>stylingGroup(g,c,opts));
+  if(c.tune&&c.tune.caps.some(x=>x))lz("tune","Тюнинг",g=>tuningGroup(g,c));
+  if(c.sliders)lz("dyno","Регулировка",g=>sliderGroup(g,c,open));
+  if(opts)lz("finish","Отделка",g=>finishGroup(g,c,opts,open));
+  if(c.hidden&&Object.keys(c.hidden).length)lz("hide","Скрыть детали (эксперимент)",g=>hideGroup(g,c));
+  if(c.raw)lz("raw","Сырые слоты (опасно)",g=>rawGroup(g,c));
+  if(c.raw&&info.qr.length<20)s.append(button("Копировать в гараж быстрой гонки",()=>act({qrcopy:[c.slot]},"Копия добавлена в гараж быстрой гонки.")));
+  if(opts||(c.tune&&c.tune.caps.some(x=>x)))lz("build","Сборки",g=>buildGroup(g,c));
   s.append(el("h4","Замена машины"));const sel=picker();s.append(sel,button("Заменить на выбранную",()=>act({replace:[{slot:c.slot,id:sel.value}]},"Машина заменена.")));
   s.append(el("h4","Удаление машины"));
   if(c.current)s.append(el("p","Это текущая машина, её удалить нельзя."));
   else if(info.cars.length<2)s.append(el("p","Нельзя удалить последнюю машину"));
   else{const kl=el("label"),k=el("input");k.type="checkbox";k.checked=k.defaultChecked=true;Object.assign(k.dataset,{k:"keep",s:c.slot});kl.append(k,el("span"," Сохранить рейтинг и досье (как при продаже, без денег)"));
-    s.append(kl,removeButton(()=>act({remove:[{slot:c.slot,keep:k.checked}]},"Машина удалена.")));}}
+    s.append(kl,removeButton(()=>act({remove:[{slot:c.slot,keep:k.checked}]},"Машина удалена.")));}});}
  const s=group(garage,"add","Добавить машину",open),sel=picker();s.append(sel,button("Добавить в гараж карьеры",()=>act({add:[sel.value]},"Машина добавлена.")));
- $("save").hidden=false;}
+ qrGroup(pane.garage,open);
+ $("save").hidden=false;renderHist();renderSheet();applyView();}
 function collect(){const edit={cars:[]};
  const car=s=>{let c=edit.cars.find(c=>c.slot===+s);if(!c)edit.cars.push(c={slot:+s});return c};
- for(const i of $("form").querySelectorAll("input,select[data-k]")){
-  if(i.dataset.k in LOOKSLOT){if(i.value!==""){const c=car(i.dataset.s);(c.look||(c.look={}))[i.dataset.k]=Number(i.value)}continue}const k=i.dataset.k,box=i.type==="checkbox";if(k==="keep")continue;
+ for(const i of $("form").querySelectorAll("input[data-k],select[data-k]")){
+  if(i.dataset.k in LOOKSLOT){if(i.value!==""){const c=car(i.dataset.s);(c.look||(c.look={}))[i.dataset.k]=Number(i.value)}continue}const k=i.dataset.k,box=i.type==="checkbox";if(["keep","part","from","file","rival","reward","rewardrival"].includes(k))continue;
+  if(["race","mile","trap"].includes(k)){if(i.checked!==i.defaultChecked){const list=k+"s";edit.career||(edit.career={});const to=i.checked?edit.career:(edit.career.undo||(edit.career.undo={}));(to[list]||(to[list]=[])).push(Number(i.dataset.p))}continue}
   if(box?i.checked===i.defaultChecked:i.value===i.defaultValue)continue;
   if(k==="name"){edit.name=i.value.toUpperCase();continue}
   const x=box?i.checked:(i.value===""?NaN:Number(i.value));
+  if(k==="stat"){const [a,b,c]=i.dataset.p.split(":"),st=edit.stats||(edit.stats={}),val=(a==="pn"&&(c==="name"||c==="car"))?i.value:x;if(a==="cats"){((st.cats||(st.cats={}))[b]||(st.cats[b]=[undefined,undefined]))[+c]=val}else if(a==="pn"){((st.pursuits||(st.pursuits={}))[b]||(st.pursuits[b]={}))[c]=val}else st[a]=val;continue}
   if(k==="token"){(edit.tokens||(edit.tokens={}))[i.dataset.t]=x;continue}
+  if(k==="slider"){const [p,n]=i.dataset.p.split(":").map(Number),c=car(i.dataset.s);((c.sliders||(c.sliders={}))[p]||(c.sliders[p]={}))[n]=x/5;continue}
+  if(k==="active"){car(i.dataset.s).active=x;continue}
+  if(k==="hide"){const c=car(i.dataset.s);(c.hide||(c.hide={}))[i.dataset.p]=x;continue}
   if(k==="level"||k==="junk"){const c=car(i.dataset.s);c.tune||(c.tune={levels:{},junk:{}});c.tune[k==="level"?"levels":"junk"][i.dataset.p]=x;continue}
   if(i.dataset.s===undefined){edit[k]=x;continue}car(i.dataset.s)[k]=x;}
  return edit;}
-function fail(err){const message=tr(err.message);$("msg").textContent=message;alert(message)}
-function act(extra,done){try{data=write(write(data,collect()),extra);render();$("msg").textContent=tr(done)+tr(" Не забудьте скачать сохранение.");alert(tr(done))}catch(err){fail(err)}}
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("form").innerHTML="";$("save").hidden=true;
- try{data=new Uint8Array(await f.arrayBuffer());render();$("msg").textContent=tr("Файл проверен.");}catch(err){$("msg").textContent=tr(err.message)}};
-$("save").onclick=()=>{try{data=write(data,collect());render();const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));a.download=info.name;a.click();$("msg").textContent=tr("Готово. Имя файла должно быть: ")+info.name;
+
+// ---- История действий: отмена / возврат / журнал ----
+const states=[];let at=-1;
+const sameBytes=(a,b)=>{if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true};
+const clock=t=>t.toTimeString().slice(0,8);
+function histReset(){touched.clear();states.length=0;states.push({d:data,label:"Файл загружен",t:new Date()});at=0}
+function commit(after,label){if(sameBytes(data,after))return false;states.length=at+1;states.push({d:after,label,t:new Date()});if(states.length>60)states.splice(1,1);at=states.length-1;data=after;return true}
+function goto(i,prefix){if(i<0||i>=states.length||i===at)return;busy("Загрузка истории…",()=>{const was=states[Math.max(i,at)].label;at=i;data=states[i].d;render();say(tr(prefix)+tr(was))})}
+function describeEdit(e){const p=[];if(e.name!==undefined)p.push("имя");if(e.cash!==undefined)p.push("наличные");if(e.tokens)p.push("жетоны");if(e.career)p.push("карьера");
+ for(const k of ["unlockall","bonus","shop","bounty","sold"])if(e[k]!==undefined)p.push(k==="shop"?"магазин":"флаги");for(const c of e.cars||[])p.push("Машина "+(c.slot+1));return "Изменено: "+(p.join(", ")||"форма")}
+function renderHist(){const h=$("hist"),wasOpen=!!h.querySelector("details[open]");h.hidden=false;h.innerHTML="";
+ const row=el("div");row.className="row";const u=button("↶ Отменить",()=>goto(at-1,"Отменено: ")),r=button("↷ Вернуть",()=>goto(at+1,"Возвращено: "));u.disabled=at<1;r.disabled=at>=states.length-1;row.append(u,r);h.append(row);
+ const d=el("details"),sm=el("summary",`История действий (${states.length-1})`);d.append(sm);d.open=wasOpen;const list=el("div");list.className="hl";
+ for(let i=states.length-1;i>=0;i--){const b=button(`${i===at?"● ":""}${clock(states[i].t)} · ${tr(states[i].label)}`,()=>goto(i,i<at?"Отменено: ":"Возвращено: "));if(i===at)b.className="cur";list.append(b)}
+ list.append(button("Скачать журнал",()=>{const txt=states.map((x,i)=>`${i}\t${clock(x.t)}\t${tr(x.label)}${i===at?"\t<- current":""}`).join("\n"),a=el("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="nfsmw-editor-log.txt";a.click()}));
+ d.append(list);h.append(d)}
+
+// ---- Автобэкап и сравнение сохранений ----
+const L=(ru,en)=>currentLanguage==="ru"?ru:en;
+let cmpText="",bkNote="";
+const dlBytes=(bytes,name)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));a.download=name;a.click()};
+const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("nfsmw-vita-editor",1);r.onupgradeneeded=()=>r.result.createObjectStore("bk",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const bkAll=async()=>{const db=await idb();return new Promise((ok,no)=>{const q=db.transaction("bk").objectStore("bk").getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+async function bkAdd(bytes,label,name){const all=await bkAll();if(all.some(x=>sameBytes(x.bytes,bytes)))return false;const db=await idb();
+ await new Promise((ok,no)=>{const t=db.transaction("bk","readwrite"),st=t.objectStore("bk");st.add({t:Date.now(),label,name,bytes:new Uint8Array(bytes)});
+  for(const x of all.slice(0,Math.max(0,all.length+1-30)))st.delete(x.id);t.oncomplete=ok;t.onerror=()=>no(t.error)});return true}
+async function bkDel(id){const db=await idb();return new Promise((ok,no)=>{const t=db.transaction("bk","readwrite");t.objectStore("bk").delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+const fmtv=x=>Array.isArray(x)?x.map(fmtv).join(","):x===undefined?"—":typeof x==="number"&&!Number.isInteger(x)?String(Math.round(x*1e4)/1e4):String(x);
+function cmpSaves(A,B,la,lb){const a=read(A),b=read(B),out=[];const diff=(lab,x,y)=>{if(JSON.stringify(x)!==JSON.stringify(y))out.push(`${lab}: ${fmtv(x)} → ${fmtv(y)}`)};
+ for(const [k,lab] of [["name","Имя профиля|Profile name"],["cash","Наличные|Cash"],["blacklist","Номер в Blacklist|Blacklist rank"],["sold","Рейтинг проданных|Sold bounty"],["unlockall","Все детали|All parts"],["bonus","Бонусные машины|Bonus cars"],["qrtracks","Трассы быстрой гонки|Quick Race tracks"],["careertracks","Трассы карьеры|Career tracks"],["onlinetracks","Сетевые трассы|Online tracks"],["bkjunk","Junkman BK|BK Junkman"],["beaten","Карьера пройдена|Career completed"]])diff(L(...lab.split("|")),a[k],b[k]);
+ for(const k of new Set([...Object.keys(a.tokens),...Object.keys(b.tokens)]))diff(L("Жетон ","Token ")+k,a.tokens[k],b.tokens[k]);
+ const key=c=>c.slot+"|"+c.name,ma=new Map(a.cars.map(c=>[key(c),c])),mb=new Map(b.cars.map(c=>[key(c),c]));
+ for(const [k,c] of ma)if(!mb.has(k))out.push(L("Только слева: ","Only left: ")+`#${c.slot+1} ${tr(c.name)}`+(c.look&&c.look.number>0?` (${L("номер","number")} ${c.look.number})`:""));
+ for(const [k,c] of mb)if(!ma.has(k))out.push(L("Только справа: ","Only right: ")+`#${c.slot+1} ${tr(c.name)}`+(c.look&&c.look.number>0?` (${L("номер","number")} ${c.look.number})`:""));
+ for(const [k,c] of ma){const e=mb.get(k);if(!e)continue;const p=`#${c.slot+1} ${tr(c.name)}: `;
+  for(const f of ["bounty","heat","escapes","busts","strikes","current"])diff(p+f,c[f],e[f]);
+  if(c.tune&&e.tune){c.tune.levels.forEach((x,i)=>diff(p+L("тюнинг ","tuning ")+P[i],x,e.tune.levels[i]));diff(p+"Junkman",c.tune.junk,e.tune.junk)}
+  if(c.sliders&&e.sliders){diff(p+L("активный набор","active set"),c.sliders.active,e.sliders.active);for(let s=0;s<3;s++)for(let i=0;i<7;i++)diff(p+L("набор ","set ")+(s+1)+" · "+SLIDERNAMES[i],(c.sliders.sets[s][i]||0)*5,(e.sliders.sets[s][i]||0)*5)}
+  if(c.look&&e.look)for(const f of new Set([...Object.keys(c.look),...Object.keys(e.look)]))diff(p+f,c.look[f],e.look[f])}
+ let nb=0,reg=0,last=-9;const n=Math.min(A.length,B.length);for(let i=0;i<n;i++){if((i>=0x20&&i<0x30)||i>=n-16)continue;if(A[i]!==B[i]){nb++;if(i-last>16)reg++;last=i}}
+ const head=`${L("Слева","Left")}: ${la}\n${L("Справа","Right")}: ${lb}\n`;
+ return head+(out.length?out.join("\n"):L("Различий в разобранных полях нет.","No differences in the decoded fields."))+`\n\n${L("Байтов отличается (без контрольных сумм)","Differing bytes (excluding checksums)")}: ${nb}, ${L("областей","regions")}: ${reg}`+(A.length!==B.length?`\n${L("Размеры разные","Different sizes")}: ${A.length} / ${B.length}`:"")}
+async function renderTools(){const t=$("tools");const op=[...t.querySelectorAll(":scope>details")].map(x=>x.open);t.innerHTML="";t.hidden=!data;if(!data)return;
+ const d1=el("details"),d2=el("details");d1.open=!!op[0];d2.open=!!op[1];
+ let list=[];try{list=await bkAll()}catch(e){bkNote=L("Автобэкап недоступен в этом браузере (нет IndexedDB).","Auto-backup is unavailable in this browser (no IndexedDB).")}
+ d1.append(el("summary",L(`Автобэкап (${list.length})`,`Auto-backup (${list.length})`)));
+ d1.append(el("p",L("Исходный файл при загрузке и каждый скачанный результат сохраняются в браузере (последние 30, одинаковые не дублируются).","The original file on load and each downloaded result are kept in this browser (last 30, duplicates skipped).")));
+ if(bkNote)d1.append(el("p",bkNote));
+ for(const x of list.slice().reverse()){const row=el("div");row.style.cssText="margin:6px 0;padding:6px 0;border-top:1px solid #8884";
+  row.append(el("div",`${new Date(x.t).toLocaleString()} · ${x.label==="orig"?L("исходный","original"):L("скачано","downloaded")} · ${x.name}`));
+  const bar=el("div");bar.style.cssText="display:flex;gap:6px;flex-wrap:wrap";
+  bar.append(button(L("Скачать","Download"),()=>dlBytes(x.bytes,x.name)),
+   button(L("В редактор","Restore"),()=>{try{read(x.bytes);if(commit(new Uint8Array(x.bytes),"Восстановлено из бэкапа")){render()}say(L("Бэкап загружен в редактор. Не забудьте скачать сохранение.","Backup loaded into the editor. Remember to download the save."))}catch(err){fail(err)}}),
+   button(L("Сравнить с текущим","Compare to current"),()=>{try{cmpText=cmpSaves(x.bytes,data,`${L("бэкап","backup")} ${new Date(x.t).toLocaleString()}`,L("текущий в редакторе","current in editor"));renderTools()}catch(err){fail(err)}}),
+   button("✕",async()=>{await bkDel(x.id);renderTools()}));
+  for(const b of bar.children)b.style.width="auto";row.append(bar);d1.append(row)}
+ d2.append(el("summary",L("Сравнить сохранения","Compare saves")));
+ const b1=button(L("Исходный файл ↔ текущий","Original ↔ current"),()=>{try{cmpText=cmpSaves(states[0].d,data,L("исходный (при загрузке)","original (as loaded)"),L("текущий в редакторе","current in editor"));renderTools()}catch(err){fail(err)}});b1.style.width="auto";
+ const lab=el("label",L("Сравнить текущий с другим файлом","Compare current with another file")),f=el("input");f.type="file";
+ f.onchange=async()=>{const g=f.files[0];if(!g)return;try{const B=new Uint8Array(await g.arrayBuffer());cmpText=cmpSaves(data,B,L("текущий в редакторе","current in editor"),g.name);renderTools()}catch(err){fail(err)}};lab.append(f);
+ d2.append(b1,lab);
+ if(cmpText){const pre=el("pre",cmpText);pre.style.cssText="white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:50vh;overflow:auto";const dl=button(L("Скачать отчёт","Download report"),()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([cmpText],{type:"text/plain"}));a.download="nfsmw-compare.txt";a.click()});dl.style.width="auto";d2.append(pre,dl);d2.open=true}
+ t.append(d1,d2)}
+function fail(err){const message=tr(err.message);say(message,"error");idle();alert(message)}
+function act(extra,done){busy("Обновление досье…",()=>{try{extra.report=[];commit(write(write(data,collect()),extra),done);render();
+ const text=tr(done)+(extra.report.length?" "+tr("Пропущено неподходящих настроек: ")+extra.report.length+".":"");say(text+tr(" Не забудьте скачать сохранение."));idle();alert(text)}catch(err){fail(err)}})}
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("form").innerHTML="";$("save").hidden=true;say("");
+ working=true;showBusy(["Поиск в базе данных…","Проверка контрольных сумм…","Загрузка досье…"]);
+ try{const bytes=new Uint8Array(await f.arrayBuffer());await new Promise(ok=>setTimeout(ok,600));
+  data=bytes;fname=f.name;histReset();curView="home";render();cmpText="";bkNote="";say(tr("Файл проверен."));window.scrollTo(0,0);bkAdd(data,"orig",info.name).catch(()=>{}).finally(renderTools)}
+ catch(err){data=null;document.body.classList.remove("loaded");$("form").innerHTML="";$("hist").hidden=$("tools").hidden=true;$("save").hidden=true;curView="home";applyView();say(tr(err.message),"error")}
+ finally{working=false;idle()}};
+const dlName=()=>{const m=/^(.*)_(\d+)$/.exec(fname);return m?info.name+"_"+m[2]:info.name};
+$("save").onclick=()=>{try{const ed=collect();commit(write(data,ed),describeEdit(ed));render();const a=el("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));a.download=dlName();a.click();bkAdd(data,"saved",dlName()).catch(()=>{}).finally(renderTools);say(tr("Готово. Имя файла должно быть: ")+dlName());
 }catch(err){fail(err)}};
-$("lang-en").onclick=()=>setLanguage("en");$("lang-ru").onclick=()=>setLanguage("ru");
+for(const l of ["en","ru"])$("lang-"+l).onclick=()=>{if(data)busy("Смена языка…",()=>setLanguage(l));else setLanguage(l)};
+$("back").onclick=()=>go("home");
+$("msg").onclick=()=>say("");
+wide.addEventListener("change",applyView);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&curView!=="home"&&!/^(INPUT|SELECT)$/.test(e.target.tagName))go("home")});
 setLanguage(currentLanguage,false);
 </script></html>
