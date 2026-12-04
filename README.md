@@ -14,6 +14,8 @@ The interface is available in **English and Russian**. English is selected by de
 
 The editor is styled after the in-game **Rap Sheet**: a player record, a main menu, and separate sections for Profile, Tokens, Garage, Unlock in Game, Blacklist, Statistics, and Tools. It works on both phones and desktop browsers.
 
+The idea for this design is not original: it was inspired by [x07x08/nfsmw-save-editor](https://github.com/x07x08/nfsmw-save-editor), a save editor styled after the Rap Sheet screen from the game.
+
 ## Features
 
 ### 💰 Career & Profile
@@ -225,8 +227,7 @@ This project builds upon community research into the save file format, game deco
 - [nfs-mw-save-editor](https://github.com/sprintstate/nfs-mw-save-editor) — by sprintstate and contributors. Parts database, tuning restrictions, and vehicle model identifiers. Data adapted for this project. Original project licensed under GPL-3.0.
 - [NFSMW-CrossSave](https://github.com/ChatProductions/NFSMW-CrossSave) — research into the Vita save format and corresponding offsets.
 - [NFS Most Wanted Decompilation](https://github.com/dbalatoni13/nfsmw) — game data structures and internal logic.
-
-The interface is inspired by the in-game Rap Sheet and by [x07x08/nfsmw-save-editor](https://github.com/x07x08/nfsmw-save-editor).
+- [nfsmw-save-editor](https://github.com/x07x08/nfsmw-save-editor) — by x07x08. Inspiration for the Rap Sheet interface design.
 
 Special thanks to everyone researching the technical side of the game and sharing their work with the community.
 
