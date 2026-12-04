@@ -2,13 +2,17 @@
 
 **A save editor and vehicle customization tool for the [Need for Speed: Most Wanted (2005) PS Vita port](https://github.com/germanalvarez15/nfsmw-vita).**
 
-Edit your career data, manage your garage, fine-tune vehicle performance, and customize almost every aspect of your cars — from body kits and paint to vinyls, decals, and dashboard gauges.
+Edit your career data, manage your garage and Blacklist progress, fine-tune vehicle performance and handling, and customize almost every aspect of your cars — from body kits and paint to vinyls, decals, and dashboard gauges.
 
 🌐 [**Launch Save Editor**](https://7misfortunes.github.io/nfsmw-vita-save-editor/)
 
 📦 [**Download Standalone HTML Version**](https://raw.githubusercontent.com/7misfortunes/nfsmw-vita-save-editor/main/index.html)
 
 The interface is available in **English and Russian**. English is selected by default; use the language switch in the top-right corner to change it.
+
+## Interface
+
+The editor is styled after the in-game **Rap Sheet**: a player record, a main menu, and separate sections for Profile, Tokens, Garage, Unlock in Game, Blacklist, Statistics, and Tools. It works on both phones and desktop browsers.
 
 ## Features
 
@@ -35,6 +39,7 @@ Manage all three token categories:
 
 - Add vehicles to your career garage.
 - Replace existing vehicles with other models.
+- Make any career vehicle the current one.
 - Remove vehicles from your garage.
 - Optionally preserve a removed vehicle's bounty and police record, as if it had been sold in-game. No money is awarded.
 
@@ -50,6 +55,14 @@ The vehicle catalog includes:
 - Vehicles never intended to be player-controlled, including a helicopter and a logging truck.
 
 The current vehicle and the last remaining vehicle cannot be removed.
+
+**Quick Race Garage**
+
+A separate list of up to 20 cars that does not use career slots.
+
+- Add vehicles from the catalog directly.
+- Copy a career car to Quick Race, or a Quick Race car to the career garage. Parts and tuning are copied, and the original stays in place.
+- Remove Quick Race cars.
 
 ### 🔧 Performance Tuning
 
@@ -71,6 +84,15 @@ Seven performance categories are available:
 
 Vehicles that do not support regular performance upgrades have their tuning controls disabled.
 
+### 🎚️ Tuning Sliders
+
+- Three tuning sets per car, plus a choice of the active set.
+- Seven sliders: Steering, Handling, Brakes, Ride Height, Aerodynamics, Nitrous, and Turbo, each with an explanation of what it does.
+- Values beyond the in-game range of −5 to +5 are allowed.
+- Presets for regular races: Circuit and Sprint, Speedtrap, Tollbooth, and Drag.
+- Experimental presets: Bigfoot, Vacuum, and Glider.
+- Reset a set to zero with one button.
+
 ### 🎨 Vehicle Customization
 
 The editor provides extensive visual customization options.
@@ -89,7 +111,7 @@ A checkmark identifies spoiler sets confirmed to fit a particular vehicle. Other
 
 - Paint: 200 options across Gloss, Metallic, Pearl, Matte, and Chrome finishes.
 - Vinyls: 155 designs, including Blacklist boss vinyls, country flags, and hidden variants.
-- Two independently adjustable vinyl colors.
+- Two independently adjustable vinyl colors, plus two experimental ones (3 and 4).
 - Rim paint: Factory finish and 60 color options.
 - Window tint: Stock and 30 color options.
 - Door numbers: Choose any number from 00 to 99, or remove the number.
@@ -100,13 +122,51 @@ A checkmark identifies spoiler sets confirmed to fit a particular vehicle. Other
 - Windshield and rear window decals.
 - Six decal slots on each door.
 - One decal slot on each rear quarter panel.
+- Experimental extra slots for the windshield, rear window, and rear quarters.
 
 **Dashboard Gauges**
 
 - 11 gauge styles.
 - Independent colors for the gauge face, needle, and markings.
 
+**Experimental**
+
+- Hide parts such as the driver, cabin, lights, hood, or wheels.
+- Write raw values to any of the 139 part slots. **Dangerous:** a wrong value can break the car or crash the game.
+
 Some visual options may not work correctly on every vehicle. Experimental vinyls and incompatible parts may fail to display as intended.
+
+### 💾 Builds
+
+- Copy styling, tuning, and finishes from one career car to another.
+- Save a build to a file and load it on any car or profile. Settings the target car does not support are skipped.
+
+### 🏴 Blacklist
+
+- View races, milestones, speed traps, and boss races, and mark unlocked events as completed or reset them.
+- Meet the boss requirements with one button. Any missing bounty is added to your current car.
+- Jump forward to any rival or go back to a beaten one.
+- Claim rival rewards, including the rival's car. The cash reward is not included.
+
+Once the career is completed, Blacklist progress is view-only.
+
+### 🔓 Unlock in Game
+
+- All parts and Junkman parts in the tuning shop, or shop items for the current rival.
+- Bonus cars in the dealership.
+- All Quick Race and online tracks, and all career races.
+- Junkman parts in Quick Race (Burger King challenge reward).
+- The "career completed" flag.
+
+### 📊 Statistics & Hall of Fame
+
+Edit the odometer, race, pursuit, online, and drag statistics, and the five pursuit Hall of Fame records. These values are display-only and do not affect gameplay.
+
+### 🛟 History, Backups & Comparison
+
+- Undo and redo applied changes, and download the action log.
+- Automatic backups in your browser: the loaded original and each downloaded result (last 30).
+- Compare the current save with the original or another file, and download the report.
 
 ## How to Use
 
@@ -152,6 +212,10 @@ The standalone version works without an internet connection once downloaded.
 
 6. **Experimental visual parts.** Some spoilers, vinyls, and other customization options may not fit or display correctly on certain vehicles. Parts marked as compatible have been tested; other combinations are experimental.
 
+7. **Tuning sliders.** The game was not designed for values beyond ±5, and the car may become uncontrollable. The in-game menu clamps a slider back to ±5 as soon as you touch it.
+
+8. **Career changes.** Unlocking all career races may break the progression order. The final fight against Razor has not been tested.
+
 **Not all experimental vehicles and customization combinations have been tested.** Experiment at your own risk and always keep a backup of your save file.
 
 ## Credits & Sources
@@ -161,6 +225,8 @@ This project builds upon community research into the save file format, game deco
 - [nfs-mw-save-editor](https://github.com/sprintstate/nfs-mw-save-editor) — by sprintstate and contributors. Parts database, tuning restrictions, and vehicle model identifiers. Data adapted for this project. Original project licensed under GPL-3.0.
 - [NFSMW-CrossSave](https://github.com/ChatProductions/NFSMW-CrossSave) — research into the Vita save format and corresponding offsets.
 - [NFS Most Wanted Decompilation](https://github.com/dbalatoni13/nfsmw) — game data structures and internal logic.
+
+The interface is inspired by the in-game Rap Sheet and by [x07x08/nfsmw-save-editor](https://github.com/x07x08/nfsmw-save-editor).
 
 Special thanks to everyone researching the technical side of the game and sharing their work with the community.
 
